@@ -1,0 +1,8 @@
+{% macro context_menu_label(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="context-menu-label" {{ a.merge({"class": ["px-2 py-1.5 text-sm font-semibold"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = context_menu_label %}

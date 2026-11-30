@@ -1,0 +1,8 @@
+{% macro bubble_group(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="bubble-group" {{ a.merge({"class": ["flex flex-col gap-2"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = bubble_group %}

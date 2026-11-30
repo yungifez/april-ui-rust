@@ -1,0 +1,9 @@
+{% macro textarea(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<textarea {{ a.merge({"data-slot": "textarea"}).merge({"class": ["flex min-h-[80px] rounded-md border bg-background px-3 py-2
+    text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2
+    focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed
+    disabled:opacity-50 border-input"]}) }}>{{ body }}</textarea>
+{%- endmacro %}
+{% set component = textarea %}

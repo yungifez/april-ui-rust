@@ -1,0 +1,35 @@
+{% macro carousel(slot="", attrs=none, slots={}, slot_attrs={}, orientation="horizontal", looping=true, label="Carousel") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set next = slots.next|default(none) %}
+{% set previous = slots.previous|default(none) %}
+<div data-slot="carousel" role="region" aria-roledescription="carousel" aria-label="{{ label }}" tabindex="0"
+    x-data="carousel({{ orientation|tojson|april_attr }}, {{ ("true" if looping else "false") }})" x-bind="root" {{ a.merge({"class": ["relative"]}) }}>
+    <div data-slot="carousel-viewport" x-bind="viewport" class="h-full overflow-hidden">
+        <div data-slot="carousel-track" x-bind="track" class="flex transition-transform duration-300 ease-in-out {{ ("flex-col" if orientation == 'vertical' else "") }}">
+            {{ body }}
+        </div>
+    </div>
+
+    {% if previous is not none %}
+        <div data-slot="carousel-previous" x-bind="previous">
+            {{ previous }}
+        </div>
+    {% else %}
+        <button type="button" data-slot="carousel-previous" x-bind="previous" class="absolute left-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background text-sm shadow-sm transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50" aria-label="Previous slide">
+            <span aria-hidden="true">←</span>
+        </button>
+    {% endif %}
+
+    {% if next is not none %}
+        <div data-slot="carousel-next" x-bind="next">
+            {{ next }}
+        </div>
+    {% else %}
+        <button type="button" data-slot="carousel-next" x-bind="next" class="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border bg-background text-sm shadow-sm transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50" aria-label="Next slide">
+            <span aria-hidden="true">→</span>
+        </button>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = carousel %}

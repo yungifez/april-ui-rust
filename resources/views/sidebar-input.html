@@ -1,0 +1,8 @@
+{% from "april::input" import input %}
+{% macro sidebar_input(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{{ input(body, attrs=a.merge({"data-slot":"sidebar-input", "data-sidebar":"input", "class":"h-8 w-full bg-background shadow-none"}), type="text") }}
+{%- endmacro %}
+{% set component = sidebar_input %}

@@ -1,0 +1,8 @@
+{% macro bubble_reactions(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="bubble-reactions" {{ a.merge({"class": ["flex items-center gap-1 text-xs"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = bubble_reactions %}

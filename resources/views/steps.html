@@ -1,0 +1,27 @@
+
+{% macro steps(slot="", attrs=none, slots={}, slot_attrs={}, items=[], current=1, orientation="horizontal") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{% set currentStep = current %}{% set prefix = a.get('id') or april_uid() %}
+<nav data-slot="steps" data-orientation="{{ orientation }}" aria-label="Progress" {{ a.merge({'class':'w-full'}) }}>
+<ol class="flex w-full {{ 'mx-auto max-w-md flex-col gap-8' if orientation == 'vertical' else 'flex-col gap-8 sm:flex-row sm:items-start sm:gap-0' }}">
+{% for item in items %}
+{% set step = item.step|default(item.value|default(loop.index)) %}
+{% set explicit = item.state|default('')|lower %}
+{% set state = 'completed' if explicit in ['complete','completed'] else ('active' if explicit in ['current','active'] else ('inactive' if explicit in ['upcoming','inactive'] else ('active' if step|string == currentStep|string else ('completed' if step|float < currentStep|float else 'inactive')))) %}
+{% set label = item.label|default('Step ' ~ loop.index) %}
+{% set linked = item.href|default('') and state == 'completed' %}
+{% set titleId = prefix ~ '-title-' ~ loop.index %}{% set descriptionId = prefix ~ '-description-' ~ loop.index %}
+<li data-slot="step" data-state="{{ state }}" data-step="{{ step }}" aria-posinset="{{ loop.index }}" aria-setsize="{{ items|length }}" class="group relative flex min-w-0 items-start gap-4 {{ 'sm:flex-1 sm:flex-col sm:items-center sm:gap-0' if orientation == 'horizontal' else '' }}">
+{% if not loop.last %}<span data-slot="step-separator" aria-hidden="true" class="absolute z-0 bg-border group-data-[state=completed]:bg-primary {{ 'bottom-0 left-4 top-9 h-[calc(100%+2rem)] w-0.5' if orientation == 'vertical' else 'left-[calc(50%+1.125rem)] right-[calc(-50%+1.125rem)] top-4 hidden h-0.5 sm:block' }}"></span>{% endif %}
+{% if linked %}<a href="{{ item.href }}"{% else %}<button type="button" disabled{% if state == 'active' %} aria-current="step"{% endif %}{% endif %}
+data-slot="step-trigger" aria-labelledby="{{ titleId }}" {% if item.description|default('') %}aria-describedby="{{ descriptionId }}"{% endif %} class="group/trigger relative z-10 flex shrink-0 items-center gap-3 {{ 'sm:flex-col' if orientation == 'horizontal' else '' }}">
+<span data-slot="step-indicator" class="flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-medium transition-colors {{ 'border-muted-foreground/25 bg-background text-muted-foreground' if state == 'inactive' else 'border-primary bg-primary text-primary-foreground' }} {{ 'ring-4 ring-primary/15' if state == 'active' else '' }}">
+{% if state == 'completed' %}<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span class="sr-only">Completed</span>{% elif state == 'active' %}<span class="size-2 rounded-full bg-current" aria-hidden="true"></span><span class="sr-only">Current step</span>{% else %}{{ loop.index }}{% endif %}</span>
+<span class="min-w-0 text-left {{ 'sm:text-center' if orientation == 'horizontal' else 'flex flex-col gap-1' }}"><span id="{{ titleId }}" data-slot="step-title" class="block truncate text-sm font-medium {{ 'text-muted-foreground' if state == 'inactive' else 'text-foreground' }}">{{ label }}</span>
+{% if item.description|default('') %}<span id="{{ descriptionId }}" data-slot="step-description" class="text-xs text-muted-foreground {{ 'hidden sm:block' if orientation == 'horizontal' else '' }}">{{ item.description }}</span>{% endif %}</span>
+{% if linked %}</a>{% else %}</button>{% endif %}</li>
+{% endfor %}</ol></nav>
+{%- endmacro %}
+{% set component = steps %}

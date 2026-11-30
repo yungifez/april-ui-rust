@@ -1,0 +1,17 @@
+{% macro sheet_header(slot="", attrs=none, slots={}, slot_attrs={}, level=2) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set description = slots.description|default(none) %}
+{% set title = slots.title|default(none) %}
+{% set titleLevel = april_heading(level) %}<div data-slot="sheet-header" {{ a.merge({"class": "flex flex-col space-y-2 text-center sm:text-left"}) }}>
+    {% if title is not none %}
+    <h{{ titleLevel }} data-slot="sheet-title" x-bind="title" {{ attributes(slot_attrs.title|default(none)).merge({"class": ["text-lg font-semibold text-foreground"]}) }}>{{ title }}</h{{ titleLevel }}>
+    {% endif %}
+    {% if description is not none %}
+    <p data-slot="sheet-description" x-bind="description" {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm text-muted-foreground"]}) }}>
+        {{ description }}
+    </p>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = sheet_header %}

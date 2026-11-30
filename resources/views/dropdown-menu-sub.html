@@ -1,0 +1,10 @@
+
+{% macro dropdown_menu_sub(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+<div data-slot="dropdown-menu-sub" data-state="closed" x-data="dropdownMenuSub" x-bind="root" role="menuitem" aria-haspopup="menu" {{ a }}>
+<button type="button" x-ref="subTrigger" tabindex="-1" x-bind="trigger" :class="{'bg-accent':subOpen || subPreview}" {{ attributes(slot_attrs.trigger|default(none)).merge({'class':'flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent'}) }}>{{ slots.trigger|default('More') }}<span aria-hidden="true" class="ml-auto">›</span></button>
+<template x-bind="template"><div x-bind="content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-lg'}) }}>{{ slots.content|default(body) }}</div></template></div>
+{%- endmacro %}
+{% set component = dropdown_menu_sub %}

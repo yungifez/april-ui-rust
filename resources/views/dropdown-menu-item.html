@@ -1,0 +1,8 @@
+{% from "april::button" import button %}
+{% macro dropdown_menu_item(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{% call button(attrs=a.merge({'data-slot':'dropdown-menu-item','role':'menuitem','x-bind':'menuItem','tabindex':-1,'class':'relative justify-start flex w-full cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50'}), variant='ghost', size='none') %}{{ body }}{% endcall %}
+{%- endmacro %}
+{% set component = dropdown_menu_item %}

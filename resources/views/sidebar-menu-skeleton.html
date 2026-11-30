@@ -1,0 +1,13 @@
+{% from "april::skeleton" import skeleton as c_skeleton %}
+{% macro sidebar_menu_skeleton(slot="", attrs=none, slots={}, slot_attrs={}, showIcon=false) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set width = 70 %}<div data-sidebar="menu-skeleton" data-slot="sidebar-menu-skeleton" {{ a.merge({"class": ["flex h-8 items-center
+    gap-2 rounded-md px-2"]}) }}>
+    {% if showIcon %}
+    {{ c_skeleton(attrs={"class": "size-4 rounded-md", "data-sidebar": "menu-skeleton-icon"}) }}
+    {% endif %}
+    {{ c_skeleton(attrs={"class": "h-4 flex-1", "data-sidebar": "menu-skeleton-text", "style": "max-width: " ~ width ~ "%"}) }}
+</div>
+{%- endmacro %}
+{% set component = sidebar_menu_skeleton %}

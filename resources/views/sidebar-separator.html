@@ -1,0 +1,8 @@
+{% from "april::separator" import separator %}
+{% macro sidebar_separator(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{{ separator(body, attrs=a.merge({"data-sidebar":"separator", "data-slot":"sidebar-separator", "class":"mx-2 my-0 w-auto bg-sidebar-border"}), ) }}
+{%- endmacro %}
+{% set component = sidebar_separator %}

@@ -1,0 +1,8 @@
+{% macro data_table_row(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<tr data-slot="data-table-row" class="border-b transition-colors hover:bg-muted/50 last:border-0" {{ a }}>
+    {{ body }}
+</tr>
+{%- endmacro %}
+{% set component = data_table_row %}

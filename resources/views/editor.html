@@ -1,0 +1,124 @@
+{% macro editor(slot="", attrs=none, slots={}, slot_attrs={}, name="", value="", placeholder="Write something...", buttons=none, disabled=false, bold=none, italic=none, strike=none, heading=none, bulletList=none, orderedList=none, blockquote=none, codeBlock=none, link=none, undo=none, redo=none, horizontalRule=none) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set editorOptions = {'placeholder':placeholder,'disabled':disabled} %}
+{% set availableButtons = {'bold': (bold if bold is not none else (buttons is none or 'bold' in buttons)),'italic': (italic if italic is not none else (buttons is none or 'italic' in buttons)),'strike': (strike if strike is not none else (buttons is none or 'strike' in buttons)),'heading': (heading if heading is not none else (buttons is none or 'heading' in buttons)),'bulletList': (bulletList if bulletList is not none else (buttons is none or 'bulletList' in buttons or 'bullet-list' in buttons)),'orderedList': (orderedList if orderedList is not none else (buttons is none or 'orderedList' in buttons or 'ordered-list' in buttons)),'blockquote': (blockquote if blockquote is not none else (buttons is none or 'blockquote' in buttons)),'codeBlock': (codeBlock if codeBlock is not none else (buttons is none or 'codeBlock' in buttons or 'code-block' in buttons)),'link': (link if link is not none else (buttons is none or 'link' in buttons)),'horizontalRule': (horizontalRule if horizontalRule is not none else (buttons is none or 'horizontalRule' in buttons or 'horizontal-rule' in buttons)),'undo': (undo if undo is not none else (buttons is none or 'undo' in buttons)),'redo': (redo if redo is not none else (buttons is none or 'redo' in buttons))} %}<div data-slot="editor" x-data="editor({{ value|tojson|april_attr }}, {{ editorOptions|tojson|april_attr }})"
+    x-bind="root" x-modelable="value" {{ a.merge({"class": ["w-full rounded-md border border-input bg-background"]}) }}>
+    {% if name != '' %}
+        <input type="hidden" name="{{ name }}" x-model="value">
+    {% endif %}
+
+    <div data-slot="editor-toolbar" role="toolbar" aria-label="Text formatting"
+        class="flex flex-wrap items-center gap-1 border-b border-input p-1" x-on:mousedown.prevent>
+        {% for button in ["bold", "italic", "strike"] %}
+            {% if availableButtons[button] %}
+                <button type="button" variant="ghost" size="sm" aria-label="{{ button }}"
+                    x-on:click="run('{{ button }}')"
+                    x-bind:disabled="!can('{{ button }}')"
+                    x-bind:class="{ 'bg-accent text-accent-foreground': isActive('{{ button }}') }">
+                    {% if button == 'bold' %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6 4h6a4 4 0 0 1 0 8H6z" />
+                            <path d="M6 12h7a4 4 0 0 1 0 8H6z" />
+                        </svg>
+                    {% elif button == 'italic' %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M14 4h6" />
+                            <path d="M4 20h6" />
+                            <path d="m15 4-6 16" />
+                        </svg>
+                    {% else %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M6 6h12" />
+                            <path d="M5 12h14" />
+                            <path d="M6 18h12" />
+                            <path d="m5 5 14 14" />
+                        </svg>
+                    {% endif %}
+                </button>
+            {% endif %}
+        {% endfor %}
+
+        {% if availableButtons['heading'] %}
+            <button type="button" variant="ghost" size="sm" aria-label="Heading"
+                x-on:click="run('heading')"
+                x-bind:class="{ 'bg-accent text-accent-foreground': isActive('heading') }">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M6 4v16" />
+                    <path d="M18 4v16" />
+                    <path d="M6 12h12" />
+                </svg>
+            </button>
+        {% endif %}
+
+        {% for button in ["bulletList", "orderedList", "blockquote", "codeBlock"] %}
+            {% if availableButtons[button] %}
+                <button type="button" variant="ghost" size="sm" aria-label="{{ button }}"
+                    x-on:click="run('{{ button }}')"
+                    x-bind:class="{ 'bg-accent text-accent-foreground': isActive('{{ button }}') }">
+                    {% if button == 'bulletList' %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M9 6h11" /><path d="M9 12h11" /><path d="M9 18h11" />
+                            <path d="M4 6h.01" /><path d="M4 12h.01" /><path d="M4 18h.01" />
+                        </svg>
+                    {% elif button == 'orderedList' %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <path d="M10 6h10" /><path d="M10 12h10" /><path d="M10 18h10" />
+                            <path d="M4 4h1v4" /><path d="M4 8h2" /><path d="M4 11h1.5a1.5 1.5 0 0 1 0 3H4l2 2H4" />
+                        </svg>
+                    {% elif button == 'blockquote' %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 17H5a2 2 0 0 1-2-2v-3a5 5 0 0 1 5-5" />
+                            <path d="M17 17h-2a2 2 0 0 1-2-2v-3a5 5 0 0 1 5-5" />
+                        </svg>
+                    {% else %}
+                        <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m8 9-4 3 4 3" /><path d="m16 9 4 3-4 3" /><path d="m14 5-4 14" />
+                        </svg>
+                    {% endif %}
+                </button>
+            {% endif %}
+        {% endfor %}
+
+        {% if availableButtons['link'] %}
+            <button type="button" variant="ghost" size="sm" aria-label="Link"
+                x-on:click="run('link')" x-bind:class="{ 'bg-accent text-accent-foreground': isActive('link') }">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+            </button>
+        {% endif %}
+
+        {% if availableButtons['horizontalRule'] %}
+            <button type="button" variant="ghost" size="sm" aria-label="Horizontal rule"
+                x-on:click="run('horizontalRule')">
+                <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 12h16" />
+                </svg>
+            </button>
+        {% endif %}
+
+        <span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+
+        {% for button in ["undo", "redo"] %}
+            {% if availableButtons[button] %}
+                <button type="button" variant="ghost" size="sm" aria-label="{{ button }}"
+                    x-on:click="run('{{ button }}')" x-bind:disabled="!can('{{ button }}')">
+                    <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        {% if button == 'undo' %}
+                            <path d="M9 14 4 9l5-5" /><path d="M4 9h9a7 7 0 0 1 7 7v1" />
+                        {% else %}
+                            <path d="m15 14 5-5-5-5" /><path d="M20 9h-9a7 7 0 0 0-7 7v1" />
+                        {% endif %}
+                    </svg>
+                </button>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div data-slot="editor-content" role="group" aria-label="Editable content" x-ref="content" x-bind="content" data-placeholder="{{ placeholder }}"
+        class="min-h-32 w-full px-3 py-2 text-sm outline-none"></div>
+</div>
+{%- endmacro %}
+{% set component = editor %}

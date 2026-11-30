@@ -1,0 +1,6 @@
+{% macro dropdown_menu_group(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="dropdown-menu-group" role="group">{{ body }}</div>
+{%- endmacro %}
+{% set component = dropdown_menu_group %}

@@ -1,0 +1,9 @@
+{% macro attachment_action(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<button type="button" data-slot="attachment-action"
+    {{ a.merge({"class": ["relative z-10 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"]}) }}>
+    {{ body }}
+</button>
+{%- endmacro %}
+{% set component = attachment_action %}

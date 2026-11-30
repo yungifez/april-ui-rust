@@ -1,0 +1,6 @@
+{% macro context_menu_separator(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="context-menu-separator" role="separator" {{ a.merge({"class": ["-mx-1 my-1 h-px bg-muted"]}) }}></div>
+{%- endmacro %}
+{% set component = context_menu_separator %}

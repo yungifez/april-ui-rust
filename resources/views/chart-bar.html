@@ -1,0 +1,11 @@
+{% macro chart_bar(slot="", attrs=none, slots={}, slot_attrs={}, label="", value=0, max=100, color="bg-primary") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set percentage = [100, [0, value / max * 100]|max]|min if max > 0 else 0 %}<div data-slot="chart-bar" {{ a.merge({"class":"flex min-w-0 flex-1 flex-col items-center gap-2"}) }}>
+    <div class="flex h-full w-full items-end rounded-md bg-muted/50">
+        <div class="w-full rounded-md {{ color }} transition-[height] duration-300" style="height: {{ percentage }}%" title="{{ value }}"></div>
+    </div>
+    <span class="truncate text-xs text-muted-foreground">{{ label }}</span>
+</div>
+{%- endmacro %}
+{% set component = chart_bar %}

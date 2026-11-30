@@ -1,0 +1,49 @@
+{% from "april::x" import x as c_x %}
+{% macro alert(slot="", attrs=none, slots={}, slot_attrs={}, level=2, title=none, icon=none, timeout="5000", dismissable=false, dismissOnTimeout=false, startTimeoutOnIntersect=false) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set close = slots.close|default(none) %}
+{% set description = slots.description|default(body if body else none) %}
+{% set icon = slots.icon|default(icon) %}
+{% set title = slots.title|default(title) %}
+{% set class = a.get("class") or "" %}
+{% set titleLevel = april_heading(level) %}
+{% set class = 'relative w-full rounded-lg border p-4 flex gap-x-3 ' ~ ('border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive fill-destructive' if a.get('variant') == 'destructive' else 'bg-background text-foreground fill-foreground') %}<div data-slot="alert" role="alert" data-state="open" x-data='alert({{ dismissOnTimeout|tojson|april_attr }},{{ timeout|int }},{{ startTimeoutOnIntersect|tojson|april_attr }})' x-bind="root"
+    {{ a.merge({"class": [(class)]}) }}
+    >
+    {% if icon is not none %}
+    <div {{ attributes(slot_attrs.icon|default(none)).merge({"class": ["flex items-start mt-2"]}) }}>
+        {{ icon }}
+    </div>
+    {% endif %}
+
+    <div class="w-full">
+        {% if title is not none %}
+        <h{{ titleLevel }} data-slot="alert-title" {{ attributes(slot_attrs.title|default(none)).merge({"class": ["mb-1 font-medium leading-none tracking-tight"]}) }}>
+            {{ title }}
+        </h{{ titleLevel }}>
+        {% endif %}
+        {% if description is not none %}
+        <div data-slot="alert-description" {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm"]}) }}>
+            {{ description }}
+        </div>
+        {% endif %}
+    </div>
+    <div>
+        {% if dismissable == true %}
+        <div x-bind="dismissTrigger">
+            {% if close is not none %}
+            {{ close }}
+            {% else %}
+            <button type="button"
+                class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none ">
+                {{ c_x(attrs={}) }}
+                <span class="sr-only">Close</span>
+            </button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{%- endmacro %}
+{% set component = alert %}

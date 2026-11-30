@@ -1,0 +1,8 @@
+{% macro alert_dialog_footer(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="alert-dialog-footer" {{ a.merge({"class": ["flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = alert_dialog_footer %}

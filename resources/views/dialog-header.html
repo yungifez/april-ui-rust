@@ -1,0 +1,18 @@
+{% macro dialog_header(slot="", attrs=none, slots={}, slot_attrs={}, level=2) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set description = slots.description|default(none) %}
+{% set title = slots.title|default(none) %}
+{% set titleLevel = april_heading(level) %}<div data-slot="dialog-header" {{ a.merge({"class": "flex flex-col space-y-1.5 text-center sm:text-left"}) }}>
+    {% if title is not none %}
+    <h{{ titleLevel }} data-slot="dialog-title" x-bind="title" {{ attributes(slot_attrs.title|default(none)).merge({"class": ["text-lg font-semibold leading-none tracking-tight"]}) }}>{{ title }}
+    </h{{ titleLevel }}>
+    {% endif %}
+    {% if description is not none %}
+    <p data-slot="dialog-description" x-bind="description" {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm text-muted-foreground"]}) }}>
+        {{ description }}
+    </p>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = dialog_header %}

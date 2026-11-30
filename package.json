@@ -1,5 +1,5 @@
 {
-  "name": "april-ui-rust-poc",
+  "name": "april-ui-rust",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -11,6 +11,12 @@
     "@tailwindcss/cli": "4.0.9",
     "alpinejs": "3.17.1",
     "@alpinejs/focus": "3.17.1",
-    "@playwright/test": "1.62.1"
+    "@playwright/test": "1.62.1",
+    "@alpinejs/collapse": "3.17.1",
+    "@alpinejs/anchor": "3.17.1",
+    "date-fns": "3.6.0",
+    "@tiptap/core": "3.30.3",
+    "@tiptap/extension-placeholder": "3.30.3",
+    "@tiptap/starter-kit": "3.30.3"
   }
 }

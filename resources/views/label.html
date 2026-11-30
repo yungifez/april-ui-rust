@@ -1,0 +1,9 @@
+{% macro label(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<label data-slot="label" {{ a.merge({"class": ["text-sm font-medium leading-none peer-disabled:cursor-not-allowed
+    peer-disabled:opacity-70"]}) }}>
+    {{ body }}
+</label>
+{%- endmacro %}
+{% set component = label %}

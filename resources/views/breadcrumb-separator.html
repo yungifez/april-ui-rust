@@ -1,0 +1,16 @@
+{% macro breadcrumb_separator(slot="", attrs=none, slots={}, slot_attrs={}, separator=none) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set separator = slots.separator|default(separator) %}
+<li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {{ a.merge({"class": ["[&>svg]:w-3.5 [&>svg]:h-3.5"]}) }}>
+    {% if separator is not none %}
+    {{ separator }}
+    {% else %}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m9 18 6-6-6-6"></path>
+    </svg>
+    {% endif %}
+</li>
+{%- endmacro %}
+{% set component = breadcrumb_separator %}

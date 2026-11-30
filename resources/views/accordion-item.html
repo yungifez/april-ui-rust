@@ -1,0 +1,36 @@
+{% from "april::angle-down" import angle_down as c_angle_down %}
+{% macro accordion_item(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set content = slots.content|default(body if body else none) %}
+{% set icon = slots.icon|default(none) %}
+{% set trigger = slots.trigger|default(none) %}
+<div data-slot="accordion-item" data-state="closed" x-data="accordionItem()" x-bind="root" {{ a.merge({"class": ["w-full border-b"]}) }}>
+    {% if trigger is not none %}
+    <h3>
+        <button type="button" data-slot="accordion-trigger" data-state="closed" {{ attributes(slot_attrs.trigger|default(none)).merge({"class": ["flex flex-1 text-left items-center justify-between px-2 py-4
+            font-medium
+            transition-all
+            hover:underline w-full"]}) }}
+            x-bind="trigger">
+            {{ trigger }}
+            <span {% if icon is not none %} {{ attributes(slot_attrs.icon|default(none)) }} {% endif %}>
+                {% if icon is not none %}
+                {{ icon }}
+                {% else %}
+                {{ c_angle_down(attrs={"class": " transition-transform duration-200 fill-foreground", "x-bind": "icon"}) }}
+                {% endif %}
+            </span>
+        </button>
+        {% endif %}
+    </h3>
+    {% if content is not none %}
+    <div data-slot="accordion-content" data-state="closed" x-bind="content" class="overflow-hidden text-sm" role="region" x-cloak>
+        <div {{ attributes(slot_attrs.content|default(none)).merge({"class": ["pb-4 pt-0 px-2"]}) }}>
+            {{ content }}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = accordion_item %}

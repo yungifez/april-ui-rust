@@ -1,0 +1,9 @@
+{% macro sidebar_group(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-sidebar="group" data-slot="sidebar-group" {{ a.merge({"class": ["relative flex w-full min-w-0 flex-col
+    p-2"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = sidebar_group %}

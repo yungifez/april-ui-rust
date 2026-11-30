@@ -1,0 +1,9 @@
+{% macro accordion(slot="", attrs=none, slots={}, slot_attrs={}, type="multiple", collapsible=false, disabled=false) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="accordion" x-data="accordion({{ type|tojson|april_attr }}, {{ ("true" if collapsible else "false") }}, {{ ("true" if disabled else "false") }})"
+    {{ a.merge({"class": ["w-full"]}) }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = accordion %}

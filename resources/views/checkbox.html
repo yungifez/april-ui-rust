@@ -1,0 +1,8 @@
+{% from "april::input" import input %}
+{% macro checkbox(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{{ input(body, attrs=a.merge({"data-slot":"checkbox", "class":"h-4 w-4 shrink-0 focus-visible:outline-none checked:bg-primary checked:text-primary-foreground"}), type="checkbox") }}
+{%- endmacro %}
+{% set component = checkbox %}

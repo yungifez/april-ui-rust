@@ -1,0 +1,8 @@
+{% macro data_table_cell(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<td data-slot="data-table-cell" class="p-4 align-middle" {{ a }}>
+    {{ body }}
+</td>
+{%- endmacro %}
+{% set component = data_table_cell %}

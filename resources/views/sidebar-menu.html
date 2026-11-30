@@ -1,0 +1,8 @@
+{% macro sidebar_menu(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<ul data-sidebar="menu" data-slot="sidebar-menu" {{ a.merge({"class": ["flex w-full min-w-0 flex-col gap-1"]}) }}>
+    {{ body }}
+</ul>
+{%- endmacro %}
+{% set component = sidebar_menu %}

@@ -1,0 +1,6 @@
+{% macro select_option(slot="", attrs=none, slots={}, slot_attrs={}, value="", disabled=false, selected=false) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<option data-slot="select-item" value="{{ value }}" {% if disabled %}disabled{% endif %} {% if selected %}selected{% endif %} {{ a }}>{{ body }}</option>
+{%- endmacro %}
+{% set component = select_option %}

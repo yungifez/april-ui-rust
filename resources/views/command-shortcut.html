@@ -1,0 +1,8 @@
+{% macro command_shortcut(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<span data-slot="command-shortcut" {{ a.merge({"class": ["ml-auto text-xs tracking-widest text-muted-foreground"]}) }}>
+    {{ body }}
+</span>
+{%- endmacro %}
+{% set component = command_shortcut %}

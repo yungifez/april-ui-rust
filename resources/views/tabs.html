@@ -1,0 +1,9 @@
+
+{% macro tabs(slot="", attrs=none, slots={}, slot_attrs={}, defaultValue="", activationMode="automatic") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+<div data-slot="tabs" x-data="tabs({{ defaultValue|tojson|april_attr }}, {{ activationMode|tojson|april_attr }})" {{ a }}>
+<div data-slot="tabs-list" role="tablist" x-bind="tabsList" {{ attributes(slot_attrs.list|default(none)).merge({'class':'inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground'}) }}>{{ slots.list|default('') }}</div>{{ body }}</div>
+{%- endmacro %}
+{% set component = tabs %}

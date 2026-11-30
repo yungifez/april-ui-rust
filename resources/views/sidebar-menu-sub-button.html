@@ -1,0 +1,15 @@
+{% macro sidebar_menu_sub_button(slot="", attrs=none, slots={}, slot_attrs={}, active=false, size="md") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<a data-sidebar="menu-sub-button" data-slot="sidebar-menu-sub-button" data-size="{{ size }}"
+    data-active="{{ ("true" if active else "false") }}" {{ a.merge({"class": ["flex h-7 min-w-0 -translate-x-px
+    items-center gap-2 overflow-hidden rounded-md px-2 text-sidebar-foreground ring-sidebar-ring outline-hidden
+    hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent
+    active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50
+    aria-disabled:pointer-events-none aria-disabled:opacity-50 [&>span:last-child]:truncate [&>svg]:size-4
+    [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent
+    data-[active=true]:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden", "text-xs" if size == 'sm' else "", "text-sm" if size == 'md' else ""]}) }}>
+    {{ body }}
+</a>
+{%- endmacro %}
+{% set component = sidebar_menu_sub_button %}

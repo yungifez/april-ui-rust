@@ -1,0 +1,18 @@
+
+{% macro sidebar_menu_button_link(slot="", attrs=none, slots={}, slot_attrs={}, active=false, size="default", expandSidebar=true, variant="default") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set sizeClass = {'sm':'h-7 text-xs','lg':'h-12 text-sm group-data-[collapsible=icon]:p-0!','none':''}[size]|default('h-8 text-sm') %}
+{% set variantClass = 'bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground' if variant == 'outline' else ('hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground' if variant != 'none' else '') %}
+<a  data-sidebar="menu-button" data-slot="sidebar-menu-button" data-size="{{ size }}" data-active="{{ active }}" {{ a.merge({"aria-current": "page" if active and true else none, "x-on:click": "show()" if expandSidebar and false else none, "class": "peer/menu-button flex justify-start w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left
+font-normal
+ring-sidebar-ring
+outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8
+group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2
+group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:[&>span]:hidden
+aria-disabled:pointer-events-none aria-disabled:opacity-50 data-[active=true]:bg-sidebar-accent
+data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground
+data-[state=open]:hover:bg-sidebar-accent data-[state=open]:hover:text-sidebar-accent-foreground
+[&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 " ~ " " ~ sizeClass ~ " " ~ variantClass}) }}>{{ body }}</a>
+{%- endmacro %}
+{% set component = sidebar_menu_button_link %}

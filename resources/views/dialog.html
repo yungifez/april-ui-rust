@@ -1,14 +1,34 @@
-{% from "april::button" import button %}
-{% macro dialog(title, description, trigger="Open dialog", attrs=none) -%}
-<div {{ attributes(attrs).merge({"data-slot": "dialog", "data-state": "closed", "x-data": "dialog(false, true)", "x-bind": "root"}) }}>
-    <div data-slot="dialog-trigger" x-bind="trigger">{{ button(trigger) }}</div>
-    <div data-slot="dialog-overlay" class="fixed inset-0 z-50 bg-black/80" x-bind="overlay" x-cloak role="presentation">
-        <div data-slot="dialog-content" role="dialog" x-bind="dialog" class="fixed left-1/2 top-1/2 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg">
-            <h2 x-bind="title" class="text-lg font-semibold">{{ title }}</h2>
-            <p x-bind="description" class="text-sm text-muted-foreground">{{ description }}</p>
-            {{ caller() }}
-            {{ button("Close", variant="outline", attrs={"x-bind": "closeButton"}) }}
-        </div>
+{% macro dialog(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set content = slots.content|default(body if body else none) %}
+{% set group = slots.group|default(none) %}
+{% set trigger = slots.trigger|default(none) %}
+{% set rootAttributes = a.except(["x-teleport", "dismissable"]) %}<div data-slot="dialog" data-state="closed" x-data="dialog(false, {{ ("true" if a.has("dismissable") else "false") }})" x-modelable="open" x-bind="root" {{ rootAttributes }} {% if group is not none %}
+    {{ attributes(slot_attrs.group|default(none)) }} {% endif %}>
+    <div data-slot="dialog-trigger" x-bind="trigger" {% if trigger is not none %} {{ attributes(slot_attrs.trigger|default(none)) }} {% endif %}>
+        {% if trigger is not none %}
+        {{ trigger }}
+        {% endif %}
     </div>
+
+    {% if a.has("x-teleport") %}
+    <template x-teleport="{{ a.get("x-teleport") }}">
+        {% endif %}
+        <div data-slot="dialog-overlay" class="fixed min-h-[100vh] inset-0 z-50 bg-black/80"
+            x-bind="overlay" x-cloak role="presentation">
+            {% if content is not none %}
+            <div data-slot="dialog-content" role="dialog" x-bind="dialog" {{ attributes(slot_attrs.content|default(none)).merge({"class": ["fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg
+                translate-x-[-50%]
+                translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg"]}) }}
+                >
+                {{ content }}
+            </div>
+            {% endif %}
+        </div>
+        {% if a.has("x-teleport") %}
+    </template>
+    {% endif %}
 </div>
 {%- endmacro %}
+{% set component = dialog %}

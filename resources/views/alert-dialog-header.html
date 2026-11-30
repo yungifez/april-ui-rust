@@ -1,0 +1,23 @@
+{% macro alert_dialog_header(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set description = slots.description|default(none) %}
+{% set media = slots.media|default(none) %}
+{% set title = slots.title|default(none) %}
+<div data-slot="alert-dialog-header" {{ a.merge({"class": ["flex flex-col space-y-2 text-center sm:text-left"]}) }}>
+    {% if media is not none %}
+    <div data-slot="alert-dialog-media" {{ attributes(slot_attrs.media|default(none)).merge({"class": ["mx-auto flex size-10 items-center justify-center rounded-full bg-muted sm:mx-0"]}) }}>
+        {{ media }}
+    </div>
+    {% endif %}
+    {% if title is not none %}
+    <h2 data-slot="alert-dialog-title" x-bind="title"
+        {{ attributes(slot_attrs.title|default(none)).merge({"class": ["text-lg font-semibold"]}) }}>{{ title }}</h2>
+    {% endif %}
+    {% if description is not none %}
+    <p data-slot="alert-dialog-description" x-bind="description"
+        {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm text-muted-foreground"]}) }}>{{ description }}</p>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = alert_dialog_header %}

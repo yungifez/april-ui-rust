@@ -1,0 +1,8 @@
+{% macro aspect_ratio(slot="", attrs=none, slots={}, slot_attrs={}, ratio=1) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="aspect-ratio" style="aspect-ratio: {{ ratio }};" {{ a }}>
+    {{ body }}
+</div>
+{%- endmacro %}
+{% set component = aspect_ratio %}

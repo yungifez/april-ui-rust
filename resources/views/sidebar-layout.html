@@ -1,0 +1,8 @@
+
+{% macro sidebar_layout(slot="", attrs=none, slots={}, slot_attrs={}, defaultOpen=true, width=none, widthIcon=none) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+<div data-slot="sidebar-wrapper" x-data="sidebar({{ defaultOpen|tojson|april_attr }})" x-modelable="open" x-bind="root" {{ a.merge({'class':'group/sidebar-wrapper flex h-full min-h-svh w-full has-data-[variant=inset]:bg-sidebar', 'style':('--sidebar-width:' ~ width ~ ';' if width else '') ~ ('--sidebar-width-icon:' ~ widthIcon ~ ';' if widthIcon else '')}) }}>{{ body }}</div>
+{%- endmacro %}
+{% set component = sidebar_layout %}

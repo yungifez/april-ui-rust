@@ -1,0 +1,10 @@
+{% macro sidebar_menu_sub(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<ul data-sidebar="menu-sub" data-slot="sidebar-menu-sub" {{ a.merge({"class": ["mx-3.5 flex min-w-0
+    translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5
+    group-data-[collapsible=icon]:hidden"]}) }}>
+    {{ body }}
+</ul>
+{%- endmacro %}
+{% set component = sidebar_menu_sub %}

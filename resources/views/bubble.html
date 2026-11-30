@@ -1,0 +1,18 @@
+{% macro bubble(slot="", attrs=none, slots={}, slot_attrs={}, variant="default", align="start") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set reactions = slots.reactions|default(none) %}
+{% set variantClass = {'secondary':'bg-secondary text-secondary-foreground','muted':'bg-muted text-muted-foreground','tinted':'bg-primary/10 text-foreground','outline':'border bg-background text-foreground','ghost':'max-w-none bg-transparent text-foreground','destructive':'bg-destructive text-destructive-foreground'}[variant]|default('bg-primary text-primary-foreground') %}
+{% set alignClass = 'ml-auto' if align == 'end' else 'mr-auto' %}<div data-slot="bubble" data-variant="{{ variant }}" data-align="{{ align }}"
+    {{ a.merge({"class": [("flex w-fit max-w-[80%] " ~ alignClass ~ " rounded-2xl px-4 py-2.5 text-sm " ~ variantClass)]}) }}>
+    <div data-slot="bubble-content" class="min-w-0">
+        {{ body }}
+    </div>
+    {% if reactions is not none %}
+    <div data-slot="bubble-reactions" {{ attributes(slot_attrs.reactions|default(none)).merge({"class": ["ml-2 flex shrink-0 items-center gap-1"]}) }}>
+        {{ reactions }}
+    </div>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = bubble %}

@@ -1,0 +1,8 @@
+{% macro breadcrumb_link(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<a data-slot="breadcrumb-link" {{ a.merge({"class": "transition-colors hover:text-foreground"}) }}>
+    {{ body }}
+</a>
+{%- endmacro %}
+{% set component = breadcrumb_link %}

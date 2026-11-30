@@ -1,0 +1,6 @@
+{% macro separator(slot="", attrs=none, slots={}, slot_attrs={}, orientation="horizontal") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-orientation="{{ orientation }}" role="none" {{ a.merge({"data-slot": "separator"}).merge({"class": ["shrink-0 bg-border", "h-[1px] w-full my-4" if orientation == 'horizontal' else "", "w-[1px] h-full mx-4" if orientation == 'vertical' else ""]}) }}></div>
+{%- endmacro %}
+{% set component = separator %}

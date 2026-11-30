@@ -1,6 +1,6 @@
-@source "../js/**/*.js";
-@source "../js/**/*.ts";
-@source "../js/**/*.tsx";
+@source "./js/**/*.js";
+@source "./js/**/*.ts";
+@source "./js/**/*.tsx";
 @source "./views/**/*.html";
 
 @custom-variant dark (&:where(.dark, .dark *));

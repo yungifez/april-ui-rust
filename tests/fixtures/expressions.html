@@ -1,0 +1,6 @@
+{% from "april::banner" import banner %}
+{% from "april::tabs" import tabs %}
+{% from "april::combobox" import combobox %}
+{{ banner('Announcement', position='none', transitionEnterStart=payload) }}
+{{ tabs(defaultValue=payload) }}
+{{ combobox(value=payload) }}

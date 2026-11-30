@@ -1,0 +1,22 @@
+{% macro avatar(slot="", attrs=none, slots={}, slot_attrs={}, fallback=none, borderRadius="rounded-full") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set fallback = slots.fallback|default(fallback) %}
+{% set image = slots.image|default(none) %}
+{% set class = a.get("class") or "" %}
+{% set class = class ~ (" " ~ ({"sm": "h-8 w-8", "lg": "h-16 w-16", "none": ""}[a.get("size")]|default("h-10 w-10"))) %}
+<div data-slot="avatar" x-data="avatar()" {{ a.merge({"class": [(class ~ " " ~ borderRadius ~ " aspect-square shrink-0 min-w-0 overflow-hidden border flex justify-center
+    items-center")]}) }}>
+    {% if image is not none %}
+    <img data-slot="avatar-image" x-bind="image" {{ attributes(slot_attrs.image|default(none)).merge({"class": [(borderRadius ~ " size-full object-cover")]}) }}
+    >
+    {% endif %}
+    {% if fallback is not none %}
+    <div data-slot="avatar-fallback" x-bind="fallback" {{ attributes(slot_attrs.fallback|default(none)).merge({"class": ["p-3"]}) }}
+        >
+        {{ fallback }}
+    </div>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = avatar %}

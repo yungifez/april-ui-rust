@@ -1,0 +1,9 @@
+{% macro button_group_text(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<span data-slot="button-group-text"
+    {{ a.merge({"class": ["inline-flex items-center bg-muted px-3 text-sm text-muted-foreground"]}) }}>
+    {{ body }}
+</span>
+{%- endmacro %}
+{% set component = button_group_text %}

@@ -1,0 +1,8 @@
+{% macro sidebar_menu_item(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<li data-sidebar="menu-item" data-slot="sidebar-menu-item" {{ a.merge({"class": ["group/menu-item relative"]}) }}>
+    {{ body }}
+</li>
+{%- endmacro %}
+{% set component = sidebar_menu_item %}

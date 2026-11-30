@@ -1,0 +1,6 @@
+{% macro command_separator(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="command-separator" class="-mx-1 h-px bg-border" role="separator"></div>
+{%- endmacro %}
+{% set component = command_separator %}

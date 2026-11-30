@@ -1,0 +1,31 @@
+{% macro alert_dialog(slot="", attrs=none, slots={}, slot_attrs={}, dismissable=false) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set content = slots.content|default(body if body else none) %}
+{% set trigger = slots.trigger|default(none) %}
+{% set rootAttributes = a.except("x-teleport") %}<div data-slot="alert-dialog" data-state="closed"
+    x-data="alertDialog(false, {{ dismissable|tojson|april_attr }})" x-modelable="open" x-bind="root" {{ rootAttributes }}>
+    {% if trigger is not none %}
+    <div data-slot="alert-dialog-trigger" x-bind="trigger" {{ attributes(slot_attrs.trigger|default(none)) }}>
+        {{ trigger }}
+    </div>
+    {% endif %}
+
+    {% if a.has("x-teleport") %}
+    <template x-teleport="{{ a.get("x-teleport") }}">
+    {% endif %}
+    <div data-slot="alert-dialog-overlay" role="presentation" class="fixed inset-0 z-50 bg-black/80"
+        x-bind="overlay" x-cloak>
+        {% if content is not none %}
+        <div data-slot="alert-dialog-content" role="alertdialog" x-bind="dialog"
+            {{ attributes(slot_attrs.content|default(none)).merge({"class": ["fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg"]}) }}>
+            {{ content }}
+        </div>
+        {% endif %}
+    </div>
+    {% if a.has("x-teleport") %}
+    </template>
+    {% endif %}
+</div>
+{%- endmacro %}
+{% set component = alert_dialog %}

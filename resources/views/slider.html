@@ -1,0 +1,8 @@
+{% from "april::input" import input %}
+{% macro slider(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+{{ input(body, attrs=a.merge({"data-slot":"slider", "class":"border-none order-2"}), type="range") }}
+{%- endmacro %}
+{% set component = slider %}

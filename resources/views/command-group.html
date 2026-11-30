@@ -1,0 +1,15 @@
+{% macro command_group(slot="", attrs=none, slots={}, slot_attrs={}, heading="") -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<div data-slot="command-group" x-bind="commandGroupContainer" role="presentation" cmd-groups {{ a.merge({"class": ["overflow-hidden p-1
+    text-foreground"]}) }}
+    >
+    <p class="py-1.5 text-xs font-medium text-muted-foreground px-2" aria-hidden="true" x-bind="commandGroupHeading"
+        cmd-group-headings>
+        {{ heading }}</p>
+    <div role="group" x-bind="commandGroup" cmd-group-items>
+        {{ body }}
+    </div>
+</div>
+{%- endmacro %}
+{% set component = command_group %}

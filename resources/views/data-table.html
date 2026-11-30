@@ -1,0 +1,138 @@
+{% macro data_table(slot="", attrs=none, slots={}, slot_attrs={}, cellSlots=[], caption=none, data=none, columns=[], searchable=false, selectable=false, paginated=false, perPage=10, perPageOptions=[10, 20, 50], rowKey="id", pagination=none) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set actions = slots.actions|default(none) %}
+{% set body = slots.body|default(body if body else none) %}
+{% set caption = slots.caption|default(caption) %}
+{% set empty = slots.empty|default(none) %}
+{% set header = slots.header|default(none) %}
+{% set toolbar = slots.toolbar|default(none) %}
+{% set isInteractive = columns|length > 0 %}
+{% set hasPagination = pagination is not none %}
+{% set options = {'searchable':searchable,'selectable':selectable,'paginated':paginated or hasPagination,'perPage':perPage,'perPageOptions':perPageOptions,'rowKey':rowKey,'pagination':pagination,'id': a.get('id') or ''} %}{% if isInteractive %}
+    <div data-slot="data-table"
+        x-data="dataTable({{ (data|default([], true))|tojson|april_attr }}, {{ columns|tojson|april_attr }}, {{ options|tojson|april_attr }})"
+        x-bind="root"
+        {{ a.merge({"class": ["w-full"]}) }}>
+        {% if searchable %}
+            <div data-slot="data-table-toolbar" class="mb-4 flex items-center justify-between gap-3">
+                <input type="search" x-model.debounce.250ms="search" placeholder="Search rows..." aria-label="Search rows"
+                    class="flex h-9 w-full max-w-sm rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                {% if toolbar is not none %}
+                    {{ toolbar }}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="relative w-full overflow-auto rounded-md border">
+            <table class="w-full caption-bottom text-sm">
+                {% if caption is not none %}
+                    <caption data-slot="data-table-caption" class="mt-4 text-sm text-muted-foreground">{{ caption }}</caption>
+                {% endif %}
+                <thead data-slot="data-table-header" class="border-b bg-muted/50">
+                    <tr>
+                        {% if selectable %}
+                            <th scope="col" class="h-10 w-12 px-4 text-left align-middle">
+                                <input type="checkbox" :checked="allVisibleSelected" @change="toggleVisibleRows()" aria-label="Select visible rows"
+                                    class="size-4 rounded-sm border-input accent-primary">
+                            </th>
+                        {% endif %}
+                        {% for column in columns %}
+
+                            <th scope="col" :aria-sort="sortState({{ column['key']|tojson|april_attr }})" {{ attributes({"class": ["h-10 px-4 text-left align-middle font-medium text-muted-foreground", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]}) }}>
+                                {% if (column['sortable']|default(false, true)) %}
+                                    <button type="button" @click="toggleSort({{ column['key']|tojson|april_attr }})"
+                                        class="-ml-2 inline-flex h-8 items-center gap-1 rounded-md px-2 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                                        <span>{{ (column['label']|default(column['key'], true)) }}</span><span aria-hidden="true" class="text-muted-foreground" x-text="sortIndicator({{ column['key']|tojson|april_attr }})"></span>
+                                    </button>
+                                {% else %}
+                                    {{ (column['label']|default(column['key'], true)) }}
+                                {% endif %}
+                            </th>
+                        {% endfor %}
+                        {% if actions is not none %}
+                            <th scope="col" class="h-10 px-4 text-right align-middle font-medium text-muted-foreground"><span class="sr-only">Actions</span></th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody data-slot="data-table-body" class="divide-y">
+                    <template x-for="row in visibleRows" :key="rowDomKey(row)">
+                        <tr data-slot="data-table-row" :data-state="isSelected(row) ? 'selected' : null"
+                            :class="{ 'bg-muted/50': isSelected(row) }" class="border-b transition-colors hover:bg-muted/50 last:border-0">
+                            {% if selectable %}
+                                <td data-slot="data-table-cell" class="w-12 p-4 align-middle">
+                                    <input type="checkbox" :checked="isSelected(row)" @change="toggleRow(row)" :aria-label="`Select ${rowDomKey(row)}`"
+                                        class="size-4 rounded-sm border-input accent-primary">
+                                </td>
+                            {% endif %}
+                            {% for column in columns %}
+
+                                <td data-slot="data-table-cell" {{ attributes({"class": ["p-4 align-middle", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]}) }}>
+                                    {% if (cellSlots[column['key']]|default(none, true)) %}
+                                        {{ (cellSlots[column['key']]|default(none, true)) }}
+                                    {% else %}
+                                        <span x-text="display(row, {{ column['key']|tojson|april_attr }})"></span>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                            {% if actions is not none %}
+                                <td data-slot="data-table-cell" class="p-4 text-right align-middle">{{ actions }}</td>
+                            {% endif %}
+                        </tr>
+                    </template>
+                    <tr x-show="visibleRows.length === 0">
+                        <td :colspan="columns.length + (selectable ? 1 : 0) + {{ 1 if actions is not none else 0 }}" class="h-24 p-4 text-center text-muted-foreground">
+                            {% if empty is not none %}
+                                {{ empty }}
+                            {% else %}
+                                No results found.
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        {% if paginated  or  hasPagination %}
+            <div data-slot="data-table-pagination" class="mt-4 flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+                <p><span x-text="pageStart"></span>–<span x-text="pageEnd"></span> of <span x-text="totalRows"></span> rows</p>
+                <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <label class="flex items-center justify-between gap-2 sm:justify-start">Rows per page
+                        <select @change="setPerPage($event.target.value)" :value="perPage" class="h-8 min-w-0 rounded-md border border-input bg-background px-2 text-foreground">
+                            <template x-for="option in perPageOptions" :key="option"><option :value="option" x-text="option"></option></template>
+                        </select>
+                    </label>
+                    <div class="flex items-center justify-between gap-2 sm:justify-start">
+                        <button type="button" @click="setPage(page - 1)" :disabled="page <= 1" aria-label="Previous page"
+                            class="inline-flex h-8 shrink-0 items-center rounded-md border border-input bg-background px-3 text-foreground disabled:pointer-events-none disabled:opacity-50 hover:bg-accent">Previous</button>
+                        <span class="tabular-nums"><span x-text="Math.min(page, totalPages)"></span> / <span x-text="totalPages"></span></span>
+                        <button type="button" @click="setPage(page + 1)" :disabled="page >= totalPages" aria-label="Next page"
+                            class="inline-flex h-8 shrink-0 items-center rounded-md border border-input bg-background px-3 text-foreground disabled:pointer-events-none disabled:opacity-50 hover:bg-accent">Next</button>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% else %}
+    <div data-slot="data-table" {{ a.merge({"class": ["w-full"]}) }}>
+        <div class="relative w-full overflow-auto rounded-md border">
+            <table class="w-full caption-bottom text-sm">
+                {% if caption is not none %}
+                    <caption data-slot="data-table-caption" class="mt-4 text-sm text-muted-foreground">{{ caption }}</caption>
+                {% endif %}
+                {% if header is not none %}
+                    <thead data-slot="data-table-header" class="border-b bg-muted/50">
+                        {{ header }}
+                    </thead>
+                {% endif %}
+                {% if body is not none %}
+                    <tbody data-slot="data-table-body" class="divide-y">
+                        {{ body }}
+                    </tbody>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+{% endif %}
+{%- endmacro %}
+{% set component = data_table %}

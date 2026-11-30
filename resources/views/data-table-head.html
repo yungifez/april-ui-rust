@@ -1,0 +1,8 @@
+{% macro data_table_head(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+<th data-slot="data-table-head" scope="col" class="h-10 px-4 text-left align-middle font-medium text-muted-foreground" {{ a }}>
+    {{ body }}
+</th>
+{%- endmacro %}
+{% set component = data_table_head %}

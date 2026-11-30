@@ -1,0 +1,10 @@
+{% macro angle_down(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+{% set class = a.get("class") or "" %}
+{% set class = ({"lg": "w-5 h-5", "none": ""}[a.get("size")]|default("h-3 w-3")) %}
+<svg data-slot="angle-down" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" {{ a.except("size").merge({"class": [(class)]}) }} version="1.1">
+    <path d="M903.232 256l56.768 50.432L512 768 64 306.432 120.768 256 512 659.072z" />
+</svg>
+{%- endmacro %}
+{% set component = angle_down %}

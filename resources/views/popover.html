@@ -1,0 +1,12 @@
+{% from "april::button" import button %}
+{% macro popover(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% set a = attributes(attrs) %}
+{% set body = caller() if caller is defined else slot %}
+
+<div data-slot="popover" data-state="closed" x-data="popover" {{ a.except('x-teleport') }}>
+<div data-slot="popover-trigger" x-bind="trigger" x-ref="trigger" class="w-fit inline-block">{{ slots.trigger|default(button('Open', variant='outline')) }}</div>
+{% if a.has('x-teleport') %}<template x-teleport="{{ a.get('x-teleport') }}">{% endif %}
+<div data-slot="popover-content" role="dialog" x-cloak x-bind="content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none'}) }}>{{ slots.content|default(body) }}</div>
+{% if a.has('x-teleport') %}</template>{% endif %}</div>
+{%- endmacro %}
+{% set component = popover %}
