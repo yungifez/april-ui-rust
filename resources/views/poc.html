@@ -1,0 +1,26 @@
+{% from "april::button" import button %}
+{% from "april::dialog" import dialog %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>April UI Rust POC</title>
+    <link rel="stylesheet" href="{{ vendor_asset('april', 'april.css') }}">
+    <script defer src="{{ vendor_asset('april', 'april.js') }}"></script>
+</head>
+<body class="bg-background p-8 text-foreground">
+    <main class="mx-auto grid max-w-lg gap-6">
+        <h1 class="text-2xl font-semibold">April UI Rust</h1>
+        <p>Embedded MiniJinja templates with April's Alpine dialog behavior.</p>
+        <div class="flex gap-3">
+            {{ button("Save changes", attrs={"id": "save", "data-test": "forwarded"}) }}
+            {{ button("Disabled", variant="outline", attrs={"disabled": true}) }}
+        </div>
+        {% call button(variant="outline") %}<span>Composed content</span>{% endcall %}
+        {% call dialog("Edit profile", "A dialog rendered by Laravel Rust.") %}
+            <label class="grid gap-2">Display name<input class="rounded-md border p-2" name="name" value="April"></label>
+        {% endcall %}
+    </main>
+</body>
+</html>
