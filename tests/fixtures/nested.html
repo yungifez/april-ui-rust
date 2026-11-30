@@ -1,0 +1,7 @@
+{% import "april::ui" as april %}
+{% set trigger %}{{ april.button('Edit profile') }}{% endset %}
+{% set description %}<strong>Change your profile details.</strong>{% endset %}
+{% call april.dialog(trigger=trigger, attrs={'dismissable':true}, content_attrs={'class':'sm:max-w-[425px]', 'data-nested':'yes'}) %}
+    {{ april.dialog_header(title=title, description=description) }}
+    {% call april.button(attrs={'x-bind':'closeButton'}) %}<span>Close</span>{% endcall %}
+{% endcall %}

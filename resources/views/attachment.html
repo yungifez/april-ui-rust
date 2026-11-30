@@ -1,6 +1,14 @@
-{% macro attachment(slot="", attrs=none, slots={}, slot_attrs={}, state="done", size="default", orientation="horizontal") -%}
+{% macro attachment(slot="", attrs=none, slots={}, slot_attrs={}, state="done", size="default", orientation="horizontal", actions=none, content=none, media=none, trigger=none, actions_attrs=none, content_attrs=none, media_attrs=none, trigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, actions=actions) if actions is not none else slots %}
+{% set slots = dict(slots, content=content) if content is not none else slots %}
+{% set slots = dict(slots, media=media) if media is not none else slots %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, actions=actions_attrs) if actions_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, content=content_attrs) if content_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, media=media_attrs) if media_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, trigger=trigger_attrs) if trigger_attrs is not none else slot_attrs %}
 {% set actions = slots.actions|default(none) %}
 {% set content = slots.content|default(body if body else none) %}
 {% set media = slots.media|default(none) %}
@@ -8,24 +16,24 @@
 {% set sizeClass = {'sm':'min-h-14 gap-2 p-2 text-sm','xs':'min-h-10 gap-2 p-1.5 text-xs'}[size]|default('min-h-20 gap-3 p-3') %}
 {% set stateClass = 'border-destructive/50 text-destructive' if state == 'error' else ('border-primary/40' if state in ['uploading','processing'] else 'bg-background') %}
 {% set orientationClass = 'flex-col items-stretch' if orientation == 'vertical' else 'items-center' %}<div data-slot="attachment" data-state="{{ state }}" data-orientation="{{ orientation }}"
-    {{ a.merge({"class": [("relative flex w-full rounded-lg border " ~ sizeClass ~ " " ~ stateClass ~ " " ~ orientationClass)]}) }}>
+    {{ a.merge({"class": [("relative flex w-full rounded-lg border " ~ sizeClass ~ " " ~ stateClass ~ " " ~ orientationClass)]})|april_twmerge }}>
     {% if media is not none %}
-    <div data-slot="attachment-media" {{ attributes(slot_attrs.media|default(none)).merge({"class": ["flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted [&>svg]:size-5"]}) }}>
+    <div data-slot="attachment-media" {{ attributes(slot_attrs.media|default(none)).merge({"class": ["flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted [&>svg]:size-5"]})|april_twmerge }}>
         {{ media }}
     </div>
     {% endif %}
     {% if content is not none %}
-    <div data-slot="attachment-content" {{ attributes(slot_attrs.content|default(none)).merge({"class": ["min-w-0 flex-1"]}) }}>
+    <div data-slot="attachment-content" {{ attributes(slot_attrs.content|default(none)).merge({"class": ["min-w-0 flex-1"]})|april_twmerge }}>
         {{ content }}
     </div>
     {% endif %}
     {% if actions is not none %}
-    <div data-slot="attachment-actions" {{ attributes(slot_attrs.actions|default(none)).merge({"class": ["flex shrink-0 items-center gap-1"]}) }}>
+    <div data-slot="attachment-actions" {{ attributes(slot_attrs.actions|default(none)).merge({"class": ["flex shrink-0 items-center gap-1"]})|april_twmerge }}>
         {{ actions }}
     </div>
     {% endif %}
     {% if trigger is not none %}
-    <div data-slot="attachment-trigger" {{ attributes(slot_attrs.trigger|default(none)).merge({"class": ["absolute inset-0 z-0"]}) }}>
+    <div data-slot="attachment-trigger" {{ attributes(slot_attrs.trigger|default(none)).merge({"class": ["absolute inset-0 z-0"]})|april_twmerge }}>
         {{ trigger }}
     </div>
     {% endif %}

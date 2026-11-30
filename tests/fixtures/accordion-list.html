@@ -1,0 +1,8 @@
+{% import "april::ui" as april %}
+{% call april.accordion(type="single", collapsible=true) %}
+    {% for item in items %}
+        {% call april.accordion_item(trigger=item.title) %}
+            {{ item.content }}
+        {% endcall %}
+    {% endfor %}
+{% endcall %}

@@ -1,20 +1,26 @@
 {% from "april::angle-down" import angle_down as c_angle_down %}
-{% macro accordion_item(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% macro accordion_item(slot="", attrs=none, slots={}, slot_attrs={}, content=none, icon=none, trigger=none, content_attrs=none, icon_attrs=none, trigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, content=content) if content is not none else slots %}
+{% set slots = dict(slots, icon=icon) if icon is not none else slots %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, content=content_attrs) if content_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, icon=icon_attrs) if icon_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, trigger=trigger_attrs) if trigger_attrs is not none else slot_attrs %}
 {% set content = slots.content|default(body if body else none) %}
 {% set icon = slots.icon|default(none) %}
 {% set trigger = slots.trigger|default(none) %}
-<div data-slot="accordion-item" data-state="closed" x-data="accordionItem()" x-bind="root" {{ a.merge({"class": ["w-full border-b"]}) }}>
+<div data-slot="accordion-item" data-state="closed" x-data="accordionItem()" x-bind="root" {{ a.merge({"class": ["w-full border-b"]})|april_twmerge }}>
     {% if trigger is not none %}
     <h3>
         <button type="button" data-slot="accordion-trigger" data-state="closed" {{ attributes(slot_attrs.trigger|default(none)).merge({"class": ["flex flex-1 text-left items-center justify-between px-2 py-4
             font-medium
             transition-all
-            hover:underline w-full"]}) }}
+            hover:underline w-full"]})|april_twmerge }}
             x-bind="trigger">
             {{ trigger }}
-            <span {% if icon is not none %} {{ attributes(slot_attrs.icon|default(none)) }} {% endif %}>
+            <span {% if icon is not none %} {{ attributes(slot_attrs.icon|default(none))|april_twmerge }} {% endif %}>
                 {% if icon is not none %}
                 {{ icon }}
                 {% else %}
@@ -26,7 +32,7 @@
     </h3>
     {% if content is not none %}
     <div data-slot="accordion-content" data-state="closed" x-bind="content" class="overflow-hidden text-sm" role="region" x-cloak>
-        <div {{ attributes(slot_attrs.content|default(none)).merge({"class": ["pb-4 pt-0 px-2"]}) }}>
+        <div {{ attributes(slot_attrs.content|default(none)).merge({"class": ["pb-4 pt-0 px-2"]})|april_twmerge }}>
             {{ content }}
         </div>
     </div>

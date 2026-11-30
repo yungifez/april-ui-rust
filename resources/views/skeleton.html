@@ -1,7 +1,7 @@
 {% macro skeleton(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<div {{ a.merge({"data-slot": "skeleton"}).merge({"class": ["animate-pulse rounded-md bg-muted"]}) }}>
+<div {{ a.merge({"data-slot": "skeleton"}).merge({"class": ["animate-pulse rounded-md bg-muted"]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}

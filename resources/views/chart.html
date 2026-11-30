@@ -1,10 +1,11 @@
-{% macro chart(slot="", attrs=none, slots={}, slot_attrs={}, label="Chart", data=[], config=[], type="bar", xKey="", height=240, showLegend=true) -%}
+{% macro chart(slot="", attrs=none, slots={}, slot_attrs={}, label="Chart", data=[], config=[], type="bar", xKey="", height=240, showLegend=true, header=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, header=header) if header is not none else slots %}
 {% set header = slots.header|default(none) %}
 {% set hasData = data|length > 0 %}<div data-slot="chart" role="region" aria-label="{{ label }}"
     x-data='chart({{ data|tojson|april_attr }}, {{ config|tojson|april_attr }}, {{ type|tojson|april_attr }}, {{ xKey|tojson|april_attr }}, {{ height|tojson|april_attr }})' x-bind="root"
-    {{ a.merge({"class": ["rounded-lg border bg-card p-6 text-card-foreground"]}) }}>
+    {{ a.merge({"class": ["rounded-lg border bg-card p-6 text-card-foreground"]})|april_twmerge }}>
     {% if header is not none %}
         <div data-slot="chart-header" class="mb-6 flex flex-col gap-1">
             {{ header }}

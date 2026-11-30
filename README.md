@@ -1,7 +1,8 @@
 # April UI Rust
 
 April UI components for Laravel Rust 0.1.0, rendered with MiniJinja and powered by Alpine.
-This development port includes 109 component templates. The API can change as Laravel Rust develops.
+This initial POC release includes 109 component templates. The API can change as Laravel Rust develops.
+Livewire and the PHP package’s Artisan tooling are not included.
 
 ## Requirements
 
@@ -20,6 +21,8 @@ npm run build
 cd ../april-ui-docs-rust
 npm ci
 npm run build
+cp .env.example .env # Only when .env does not exist.
+cargo run -- key:generate
 cargo run -- serve --host 127.0.0.1 --port 8788
 ```
 
@@ -33,6 +36,7 @@ Add the local crate to the application's `Cargo.toml`:
 ```toml
 [dependencies]
 april-ui-rust = { path = "../april-ui-rust" }
+# After the first crates.io release: april-ui-rust = "0.1.0"
 ```
 
 Register its provider:
@@ -57,7 +61,8 @@ Use your application's Tailwind build for classes you add to application templat
 
 ## Components
 
-Import a macro from its component view. Hyphens in view names become underscores in macro names.
+Import the component namespace with `{% import "april::ui" as april %}`.
+You can also import a macro from its component view. Hyphens in view names become underscores in macro names.
 Every component also exports a `component` alias. `COMPONENTS` lists the package's view names.
 
 ```jinja
@@ -66,9 +71,10 @@ Every component also exports a `component` alias. `COMPONENTS` lists the package
 {% call button() %}<strong>Save changes</strong>{% endcall %}
 ```
 
-All macros accept `slot`, `attrs`, `slots`, and `slot_attrs`.
-The first argument is the main content. A caller block supplies composed content.
-`slots` supplies named regions. `slot_attrs` supplies attributes for those regions.
+The first argument supplies the main content. A native caller block supplies nested markup.
+Use direct arguments such as `trigger`, `content`, `title`, and `description` for auxiliary content.
+Use `attrs` for root attributes, and `trigger_attrs` or `content_attrs` where supported.
+The port uses native MiniJinja conventions; it does not add Blade tags or named slots.
 Plain strings are escaped. Capture composed markup with `{% set %}` or use a caller block.
 
 ```jinja
@@ -77,8 +83,8 @@ Plain strings are escaped. Capture composed markup with `{% set %}` or use a cal
 {% from "april::dialog-header" import dialog_header %}
 
 {% set trigger %}{{ button("Edit profile") }}{% endset %}
-{% call dialog(slots={"trigger":trigger}, attrs={"dismissable":true}) %}
-    {{ dialog_header(slots={"title":"Edit profile", "description":"Update your details."}) }}
+{% call dialog(trigger=trigger, attrs={"dismissable":true}) %}
+    {{ dialog_header(title="Edit profile", description="Update your details.") }}
     {{ button("Close", attrs={"x-bind":"closeButton"}) }}
 {% endcall %}
 ```
@@ -89,7 +95,8 @@ Interactive tables use `data`, `columns`, and the client-side table factory. Use
 The carousel's loop prop is `looping`, because MiniJinja reserves `loop`.
 
 Attribute handling uses Laravel Rust's built-in `attributes()` helper.
-It combines classes without resolving conflicting Tailwind utilities. `twMerge` is outside the current scope.
+The package uses the Rust `tw_merge` crate to resolve conflicting Tailwind utilities.
+Custom PHP `tailwind_merge` configuration is not included.
 
 ## Existing Alpine applications
 
@@ -117,8 +124,9 @@ npm run test:browser
 
 The docs repository has browser checks for all component pages and interactions.
 The package also retains a minimal example: `cargo run --example serve`.
-Both local examples use `for_testing()` for temporary keys and in-memory services.
+The minimal package example uses `for_testing()` for temporary keys and in-memory services.
+The docs app uses normal application configuration and its own `.env` file.
 
-Livewire, its server-side data-table adapter, PHP tooling, and package publishing are outside the current scope.
-The crate uses `publish = false` and pins Laravel Rust to 0.1.0.
+Livewire, its server-side data-table adapter, and PHP tooling are outside the current scope.
+The crate pins Laravel Rust to 0.1.0. This is an independent port, not an official Laravel package.
 The original April UI markup, theme, and JavaScript use the included MIT license.

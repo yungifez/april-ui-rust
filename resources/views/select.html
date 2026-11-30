@@ -1,14 +1,16 @@
 {% from "april::angle-down" import angle_down as c_angle_down %}
 {% from "april::x" import x as c_x %}
-{% macro select(slot="", attrs=none, slots={}, slot_attrs={}, name="", multiple=false, disabled=false, placeholder="Select Options") -%}
+{% macro select(slot="", attrs=none, slots={}, slot_attrs={}, name="", multiple=false, disabled=false, placeholder="Select Options", trigger=none, trigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, trigger=trigger_attrs) if trigger_attrs is not none else slot_attrs %}
 {% set trigger = slots.trigger|default(none) %}
 {% set hasTriggerContent = trigger is not none and trigger|trim != '' %}
 {% set triggerAttributes = attributes(slot_attrs.trigger|default(none)) %}
 {% set nativeAttributes = attributes({"multiple": multiple, "disabled": disabled}) %}<div data-slot="select" data-state="closed" x-data="select({{ ("true" if multiple else "false") }}, {{ ("true" if disabled else "false") }})"
-    x-bind="root" x-modelable="value" {{ a.merge({"class": ["relative"]}) }}>
-    <select class="hidden" {{ nativeAttributes }}>
+    x-bind="root" x-modelable="value" {{ a.merge({"class": ["relative"]})|april_twmerge }}>
+    <select class="hidden" {{ nativeAttributes|april_twmerge }}>
         {{ body }}
     </select>
 

@@ -1,12 +1,15 @@
 {% from "april::button" import button %}
-{% macro popover(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% macro popover(slot="", attrs=none, slots={}, slot_attrs={}, content=none, trigger=none, content_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, content=content) if content is not none else slots %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, content=content_attrs) if content_attrs is not none else slot_attrs %}
 
 <div data-slot="popover" data-state="closed" x-data="popover" {{ a.except('x-teleport') }}>
 <div data-slot="popover-trigger" x-bind="trigger" x-ref="trigger" class="w-fit inline-block">{{ slots.trigger|default(button('Open', variant='outline')) }}</div>
 {% if a.has('x-teleport') %}<template x-teleport="{{ a.get('x-teleport') }}">{% endif %}
-<div data-slot="popover-content" role="dialog" x-cloak x-bind="content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none'}) }}>{{ slots.content|default(body) }}</div>
+<div data-slot="popover-content" role="dialog" x-cloak x-bind="content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'z-50 w-72 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none'})|april_twmerge }}>{{ slots.content|default(body) }}</div>
 {% if a.has('x-teleport') %}</template>{% endif %}</div>
 {%- endmacro %}
 {% set component = popover %}

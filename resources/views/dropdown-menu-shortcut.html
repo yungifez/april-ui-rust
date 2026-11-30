@@ -1,7 +1,7 @@
 {% macro dropdown_menu_shortcut(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<span data-slot="dropdown-menu-shortcut" {{ a.merge({"class": ["ml-auto text-xs tracking-widest opacity-60"]}) }}
+<span data-slot="dropdown-menu-shortcut" {{ a.merge({"class": ["ml-auto text-xs tracking-widest opacity-60"]})|april_twmerge }}
     >
     {{ body }}
 </span>

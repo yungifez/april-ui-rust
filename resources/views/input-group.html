@@ -1,14 +1,17 @@
 {% from "april::input" import input %}
-{% macro input_group(slot="", attrs=none, slots={}, slot_attrs={}, name="", label=none, value="", message=none) -%}
+{% macro input_group(slot="", attrs=none, slots={}, slot_attrs={}, name="", label=none, value="", message=none, error=none, label_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, error=error) if error is not none else slots %}
+{% set slots = dict(slots, label=label) if label is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, label=label_attrs) if label_attrs is not none else slot_attrs %}
 
 {% set type = a.get('type') or 'text' %}
 {% set inline = a.get('inline') or type in ['checkbox','radio','range'] %}
 {% set label = slots.label|default(label) %}
 {% set message = slots.error|default(message) %}
 <div data-slot="input-group" class="flex gap-2 {{ 'w-fit flex-row flex-wrap items-center' if inline else 'w-full flex-col' }}">
-{% if label is not none %}<label for="{{ a.get('id') or name }}" {{ attributes(slot_attrs.label|default(none)).merge({'class':'text-sm font-medium leading-none'}) }}>{{ label }}</label>{% endif %}
+{% if label is not none %}<label for="{{ a.get('id') or name }}" {{ attributes(slot_attrs.label|default(none)).merge({'class':'text-sm font-medium leading-none'})|april_twmerge }}>{{ label }}</label>{% endif %}
 {{ input(attrs=a.except(['inline','value']).merge({'id':name,'name':name,'value':value,'aria-invalid':'true' if message else none,'class':'border-destructive' if message else ''}),type=type) }}
 {% if message %}<p data-slot="input-error" class="order-3 basis-full text-sm text-destructive">{{ message }}</p>{% endif %}</div>
 {%- endmacro %}

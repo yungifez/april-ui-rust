@@ -1,8 +1,9 @@
 {% macro breadcrumb_separator(slot="", attrs=none, slots={}, slot_attrs={}, separator=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, separator=separator) if separator is not none else slots %}
 {% set separator = slots.separator|default(separator) %}
-<li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {{ a.merge({"class": ["[&>svg]:w-3.5 [&>svg]:h-3.5"]}) }}>
+<li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {{ a.merge({"class": ["[&>svg]:w-3.5 [&>svg]:h-3.5"]})|april_twmerge }}>
     {% if separator is not none %}
     {{ separator }}
     {% else %}

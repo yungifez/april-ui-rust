@@ -1,7 +1,11 @@
 export default () => ({
     subOpen: false,
     subPreview: false,
+    previewTimer: null,
     root: {
+        ['@mouseenter']() {
+            clearTimeout(this.previewTimer);
+        },
         [':data-state']() {
             return this.subOpen ? 'open' : 'closed';
         },
@@ -53,11 +57,11 @@ export default () => ({
         },
         [':style']() {
             let correction = 0
-            if (this.$anchor.x + this.$refs.content.scrollWidth > window.innerWidth) {
-                correction = this.$refs.content.getBoundingClientRect().width / 2
+            if (this.$anchor.x + this.$refs.subContent.scrollWidth > window.innerWidth) {
+                correction = this.$refs.subContent.getBoundingClientRect().width / 2
             }
             else if (this.$anchor.x - this.$refs.subTrigger.getBoundingClientRect().width <= 0) {
-                correction = -this.$refs.content.getBoundingClientRect().width
+                correction = -this.$refs.subContent.getBoundingClientRect().width
             }
             return { position: 'absolute', top: this.$anchor.y + 'px', left: this.$anchor.x - correction + 'px' };
         },
@@ -94,7 +98,7 @@ export default () => ({
     menuItem: {
         ['@click']() {
             this.closeSub();
-            this.$data.close()
+            this.$data.closeDropdownMenu()
         },
         ['@mouseover']() {
             return this.$focus.focus(this.$el);
@@ -116,7 +120,9 @@ export default () => ({
         this.subOpen = true
     },
     closeSub() {
-        this.subOpen = false
+        this.subOpen = false;
+        this.subPreview = false;
+        clearTimeout(this.previewTimer);
     },
     toggle() {
         this.subOpen == true ? this.closeSub() : this.open()
@@ -125,9 +131,14 @@ export default () => ({
         if (window.innerWidth <= 640) {  // no previews on mobile boohoo
             return
         }
+        clearTimeout(this.previewTimer);
         this.subPreview = true;
     },
     closePreview() {
-        this.subPreview = false;
+        clearTimeout(this.previewTimer);
+        this.previewTimer = setTimeout(() => { this.subPreview = false; }, 150);
+    },
+    destroy() {
+        clearTimeout(this.previewTimer);
     }
 })

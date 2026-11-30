@@ -1,7 +1,7 @@
 {% macro sidebar_group_content(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<div data-sidebar="group-content" data-slot="sidebar-group-content" {{ a.merge({"class": ["w-full text-sm"]}) }}>
+<div data-sidebar="group-content" data-slot="sidebar-group-content" {{ a.merge({"class": ["w-full text-sm"]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}

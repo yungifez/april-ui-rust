@@ -1,13 +1,21 @@
 [package]
 name = "april-ui-rust"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
-publish = false
+description = "April UI components for Laravel Rust and MiniJinja"
+repository = "https://github.com/yungifez/april-ui-rust"
+homepage = "https://github.com/yungifez/april-ui-rust"
+documentation = "https://yungifez.github.io/april-ui-docs-rust/"
+readme = "README.md"
+keywords = ["laravel", "minijinja", "components", "tailwind", "alpine"]
+categories = ["web-programming", "template-engine"]
+include = ["src/**", "resources/**", "dist/**", "Cargo.toml", "README.md", "LICENSE.md"]
 
 [dependencies]
 laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["minijinja"] }
+tw_merge = { version = "=0.1.22", default-features = false }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

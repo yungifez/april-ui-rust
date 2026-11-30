@@ -1,7 +1,12 @@
 {% from "april::x" import x as c_x %}
-{% macro banner(slot="", attrs=none, slots={}, slot_attrs={}, position="top", positionClass=none, transitionEnterStart="", transitionEnterEnd="", transitionLeaveStart="", transitionLeaveEnd="", displayAfter=500) -%}
+{% macro banner(slot="", attrs=none, slots={}, slot_attrs={}, position="top", positionClass=none, transitionEnterStart="", transitionEnterEnd="", transitionLeaveStart="", transitionLeaveEnd="", displayAfter=500, body=none, dismissTrigger=none, body_attrs=none, dismissTrigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
+{% set _body_arg = body %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, body=_body_arg) if _body_arg is not none else slots %}
+{% set slots = dict(slots, dismissTrigger=dismissTrigger) if dismissTrigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, body=body_attrs) if body_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, dismissTrigger=dismissTrigger_attrs) if dismissTrigger_attrs is not none else slot_attrs %}
 {% set body = slots.body|default(body if body else none) %}
 {% set dismissTrigger = slots.dismissTrigger|default(none) %}
 {% set positionClass = positionClass or {'top':'fixed top-0 left-0 border-b','bottom':'fixed bottom-0 left-0 border-t','none':'relative'}[position]|default('fixed top-0 left-0 border-b') %}
@@ -11,15 +16,15 @@
 {% set transitionLeaveStart = transitionLeaveStart ~ ('translate-y-0' if position != 'none' else '') %}
 {% set transitionLeaveEnd = transitionLeaveEnd ~ offset %}<div data-slot="banner" data-state="closed" x-data="banner({{ displayAfter|int }},{{ transitionEnterStart|tojson|april_attr }},{{ transitionEnterEnd|tojson|april_attr }},{{ transitionLeaveStart|tojson|april_attr }},{{ transitionLeaveEnd|tojson|april_attr }})"
     x-bind="root" {{ a.merge({"class": [(positionClass ~ " bg-background p-3 flex items-center z-20 w-full
-    h-auto duration-300 ease-out shadow-sm ")]}) }}
+    h-auto duration-300 ease-out shadow-sm ")]})|april_twmerge }}
     >
     {% if body is not none %}
-    <div {{ attributes(slot_attrs.body|default(none)).merge({"class": ["w-full h-full min-h-full px-3 mx-auto max-w-7xl "]}) }}>
+    <div {{ attributes(slot_attrs.body|default(none)).merge({"class": ["w-full h-full min-h-full px-3 mx-auto max-w-7xl "]})|april_twmerge }}>
         {{ body }}
     </div>
     {% endif %}
     {% if a.has("dismissable") %}
-    <div x-bind="dismissTrigger" {% if dismissTrigger is not none %} {{ attributes(slot_attrs.dismissTrigger|default(none)) }} {% endif %}>
+    <div x-bind="dismissTrigger" {% if dismissTrigger is not none %} {{ attributes(slot_attrs.dismissTrigger|default(none))|april_twmerge }} {% endif %}>
         {% if dismissTrigger is not none %}
         {{ dismissTrigger }}
         {% else %}

@@ -1,14 +1,20 @@
-{% macro sheet(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% macro sheet(slot="", attrs=none, slots={}, slot_attrs={}, content=none, group=none, trigger=none, content_attrs=none, group_attrs=none, trigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, content=content) if content is not none else slots %}
+{% set slots = dict(slots, group=group) if group is not none else slots %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, content=content_attrs) if content_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, group=group_attrs) if group_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, trigger=trigger_attrs) if trigger_attrs is not none else slot_attrs %}
 {% set content = slots.content|default(body if body else none) %}
 {% set group = slots.group|default(none) %}
 {% set trigger = slots.trigger|default(none) %}
 {% set rootAttributes = a.except(['x-teleport', 'dismissable']) %}
 {% set side = attributes(slot_attrs.content|default(none)).get('side') or 'right' %}
-{% set class = 'fixed z-50 gap-4 bg-background p-6 shadow-lg ' ~ {'top':'inset-x-0 w-full top-0 border-b','bottom':'inset-x-0 w-full bottom-0 border-t','left':'inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm','right':'inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm','none':''}[side] %}<div data-slot="sheet" data-state="closed" x-data="dialog(false, {{ ("true" if a.has("dismissable") else "false") }})" x-modelable="open" x-bind="root" {{ rootAttributes }} {% if group is not none %}
-    {{ attributes(slot_attrs.group|default(none)) }} {% endif %}>
-    <div data-slot="sheet-trigger" x-bind="trigger" {% if trigger is not none %} {{ attributes(slot_attrs.trigger|default(none)) }} {% endif %}>
+{% set class = 'fixed z-50 gap-4 bg-background p-6 shadow-lg ' ~ {'top':'inset-x-0 w-full top-0 border-b','bottom':'inset-x-0 w-full bottom-0 border-t','left':'inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm','right':'inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm','none':''}[side] %}<div data-slot="sheet" data-state="closed" x-data="dialog(false, {{ ("true" if a.has("dismissable") else "false") }})" x-modelable="open" x-bind="root" {{ rootAttributes|april_twmerge }} {% if group is not none %}
+    {{ attributes(slot_attrs.group|default(none))|april_twmerge }} {% endif %}>
+    <div data-slot="sheet-trigger" x-bind="trigger" {% if trigger is not none %} {{ attributes(slot_attrs.trigger|default(none))|april_twmerge }} {% endif %}>
         {% if trigger is not none %}
         {{ trigger }}
         {% endif %}
@@ -21,7 +27,7 @@
             x-bind="overlay" role="presentation">
             {% if content is not none %}
             <div data-slot="sheet-content" role="dialog" data-state="closed" x-data="sheet({{ side|tojson|april_attr }})"
-                x-bind="root" {{ attributes(slot_attrs.content|default(none)).merge({"class": [(class)]}) }}
+                x-bind="root" {{ attributes(slot_attrs.content|default(none)).merge({"class": [(class)]})|april_twmerge }}
                 >
                 {{ content }}
             </div>

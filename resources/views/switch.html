@@ -3,7 +3,7 @@
 {% set body = caller() if caller is defined else slot %}
 <div data-slot="switch" data-state="{{ ("checked" if checked else "unchecked") }}" x-data="switchInput({{ ("true" if disabled else "false") }}, {{ ("true" if checked else "false") }})" x-bind="root" role="switch"
     x-modelable="value" {{ a.merge({"class": ["flex items-center space-x-2
-    w-fit"]}) }} >
+    w-fit"]})|april_twmerge }} >
     <input type="checkbox" class="hidden" x-ref="input" x-bind="input" {% if name != none %}
     name="{{ name }}"
     {% endif %} {% if id != none %} id="{{ id }}" {% endif %} {% if checked %}checked{% endif %}>

@@ -3,7 +3,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 {% set width = 70 %}<div data-sidebar="menu-skeleton" data-slot="sidebar-menu-skeleton" {{ a.merge({"class": ["flex h-8 items-center
-    gap-2 rounded-md px-2"]}) }}>
+    gap-2 rounded-md px-2"]})|april_twmerge }}>
     {% if showIcon %}
     {{ c_skeleton(attrs={"class": "size-4 rounded-md", "data-sidebar": "menu-skeleton-icon"}) }}
     {% endif %}

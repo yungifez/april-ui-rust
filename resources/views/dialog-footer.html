@@ -1,12 +1,14 @@
 {% from "april::x" import x as c_x %}
-{% macro dialog_footer(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% macro dialog_footer(slot="", attrs=none, slots={}, slot_attrs={}, close=none, close_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, close=close) if close is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, close=close_attrs) if close_attrs is not none else slot_attrs %}
 {% set close = slots.close|default(none) %}
-<div data-slot="dialog-footer" {{ a.merge({"class": ["flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2"]}) }}>
+<div data-slot="dialog-footer" {{ a.merge({"class": ["flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2"]})|april_twmerge }}>
 
     <template x-if="dismissable">
-        <div data-slot="dialog-close" x-bind="closeButton" {% if close is not none %} {{ attributes(slot_attrs.close|default(none)) }} {% endif %}
+        <div data-slot="dialog-close" x-bind="closeButton" {% if close is not none %} {{ attributes(slot_attrs.close|default(none))|april_twmerge }} {% endif %}
             >
             {% if close is not none %}
             {{ close }}

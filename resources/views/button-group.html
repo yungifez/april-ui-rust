@@ -4,7 +4,7 @@
 {% set orientationClass = ("flex-col [&>*:not(:first-child)]:-mt-px" if orientation == 'vertical' else "flex-row [&>*:not(:first-child)]:-ml-px") %}
 {% set radiusClass = ("[&>button]:first:rounded-t-md [&>button]:last:rounded-b-md" if orientation == 'vertical' else "[&>button]:first:rounded-l-md [&>button]:last:rounded-r-md") %}
 <div data-slot="button-group" role="group" data-orientation="{{ orientation }}"
-    {{ a.merge({"class": [("inline-flex " ~ orientationClass ~ " " ~ radiusClass ~ " [&>button]:relative [&>button]:z-0 [&>button]:rounded-none [&>button]:hover:z-10 focus-within:[&>button]:z-10")]}) }}>
+    {{ a.merge({"class": [("inline-flex " ~ orientationClass ~ " " ~ radiusClass ~ " [&>button]:relative [&>button]:z-0 [&>button]:rounded-none [&>button]:hover:z-10 focus-within:[&>button]:z-10")]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}

@@ -1,11 +1,13 @@
-{% macro breadcrumb(slot="", attrs=none, slots={}, slot_attrs={}) -%}
+{% macro breadcrumb(slot="", attrs=none, slots={}, slot_attrs={}, list=none, list_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, list=list) if list is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, list=list_attrs) if list_attrs is not none else slot_attrs %}
 {% set list = slots.list|default(body if body else none) %}
 <nav data-slot="breadcrumb" aria-label="breadcrumb" {{ a }}>
     {% if list is not none %}
     <ol data-slot="breadcrumb-list" {{ attributes(slot_attrs.list|default(none)).merge({"class": "flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground
-        sm:gap-2.5"}) }}>
+        sm:gap-2.5"})|april_twmerge }}>
         {{ list }}
     </ol>
     {% endif %}

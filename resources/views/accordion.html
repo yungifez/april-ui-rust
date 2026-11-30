@@ -2,7 +2,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <div data-slot="accordion" x-data="accordion({{ type|tojson|april_attr }}, {{ ("true" if collapsible else "false") }}, {{ ("true" if disabled else "false") }})"
-    {{ a.merge({"class": ["w-full"]}) }}>
+    {{ a.merge({"class": ["w-full"]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}

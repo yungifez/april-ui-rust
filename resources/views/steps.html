@@ -4,7 +4,7 @@
 {% set body = caller() if caller is defined else slot %}
 
 {% set currentStep = current %}{% set prefix = a.get('id') or april_uid() %}
-<nav data-slot="steps" data-orientation="{{ orientation }}" aria-label="Progress" {{ a.merge({'class':'w-full'}) }}>
+<nav data-slot="steps" data-orientation="{{ orientation }}" aria-label="Progress" {{ a.merge({'class':'w-full'})|april_twmerge }}>
 <ol class="flex w-full {{ 'mx-auto max-w-md flex-col gap-8' if orientation == 'vertical' else 'flex-col gap-8 sm:flex-row sm:items-start sm:gap-0' }}">
 {% for item in items %}
 {% set step = item.step|default(item.value|default(loop.index)) %}

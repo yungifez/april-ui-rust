@@ -1,6 +1,6 @@
 {% macro dropdown_menu_separator(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<div data-slot="dropdown-menu-separator" role="separator" aria-orientation="horizontal" {{ a.merge({"class": ["-mx-1 my-1 h-px bg-muted"]}) }}></div>
+<div data-slot="dropdown-menu-separator" role="separator" aria-orientation="horizontal" {{ a.merge({"class": ["-mx-1 my-1 h-px bg-muted"]})|april_twmerge }}></div>
 {%- endmacro %}
 {% set component = dropdown_menu_separator %}

@@ -3,6 +3,6 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 {% set value = a.get("value") or value %}{% set tabId = april_id(value) %}
-<div  data-slot="tabs-content" id="{{ tabId }}-panel" aria-labelledby="{{ tabId }}-trigger" x-data="tabsContent({{ value|tojson|april_attr }})" role="tabpanel" x-bind="root" {{ a.merge({"class":"mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"}) }}>{{ body }}</div>
+<div  data-slot="tabs-content" :id="$id('april-tabs') + '-' + value + '-panel'" :aria-labelledby="$id('april-tabs') + '-' + value + '-trigger'" id="{{ tabId }}-panel" aria-labelledby="{{ tabId }}-trigger" x-data="tabsContent({{ value|tojson|april_attr }})" role="tabpanel" x-bind="root" {{ a.merge({"class":"mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"})|april_twmerge }}>{{ body }}</div>
 {%- endmacro %}
 {% set component = tabs_content %}

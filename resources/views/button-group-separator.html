@@ -2,6 +2,6 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <div data-slot="button-group-separator" role="separator"
-    {{ a.merge({"class": ["z-10 bg-border", "h-auto w-px" if orientation != 'vertical' else "", "h-px w-auto" if orientation == 'vertical' else ""]}) }}></div>
+    {{ a.merge({"class": ["z-10 bg-border", "h-auto w-px" if orientation != 'vertical' else "", "h-px w-auto" if orientation == 'vertical' else ""]})|april_twmerge }}></div>
 {%- endmacro %}
 {% set component = button_group_separator %}

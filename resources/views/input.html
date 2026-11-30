@@ -10,6 +10,6 @@ focus-visible:outline-none border-input focus-visible:ring-2
 focus-visible:ring-ring focus-visible:ring-offset-2 accent-primary" if not isChoiceInput else "", "appearance-none justify-center h-4 w-4 before:h-4 before:w-4
 before:bg-foreground before:content-[''] before:scale-0 border-primary cursor-pointer
 focus-visible:outline-background focus:visible:outline focus:visible:outline-2 focus:visible:outline-offset-2
-checked:before:scale-100" if isChoiceInput else "", "rounded-sm checkbox-clip-path cursor-pointer" if type == 'checkbox' else "", "rounded-full radio-clip-path cursor-pointer" if type == 'radio' else ""]}) }}>
+checked:before:scale-100" if isChoiceInput else "", "rounded-sm checkbox-clip-path cursor-pointer" if type == 'checkbox' else "", "rounded-full radio-clip-path cursor-pointer" if type == 'radio' else ""]})|april_twmerge }}>
 {%- endmacro %}
 {% set component = input %}

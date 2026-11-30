@@ -1,3 +1,4 @@
+mod classes;
 mod components;
 pub use components::COMPONENTS;
 use laravel::container::Registrar;
@@ -11,6 +12,7 @@ impl ServiceProvider for AprilUi {
         app.views()
             .namespace("april", laravel::embed!("resources/views"))
             .minijinja(|env| {
+                env.add_filter("april_twmerge", classes::merge);
                 // Return an ordinary string so JSON is escaped in HTML attributes.
                 env.add_filter("april_attr", |value: String| value);
                 env.add_function("april_uid", || {

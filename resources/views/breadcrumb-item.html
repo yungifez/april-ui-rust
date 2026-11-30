@@ -1,7 +1,7 @@
 {% macro breadcrumb_item(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<li data-slot="breadcrumb-item" {{ a.merge({"class": "inline-flex items-center gap-1.5"}) }}>
+<li data-slot="breadcrumb-item" {{ a.merge({"class": "inline-flex items-center gap-1.5"})|april_twmerge }}>
     {{ body }}
 </li>
 {%- endmacro %}

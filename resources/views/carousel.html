@@ -1,10 +1,12 @@
-{% macro carousel(slot="", attrs=none, slots={}, slot_attrs={}, orientation="horizontal", looping=true, label="Carousel") -%}
+{% macro carousel(slot="", attrs=none, slots={}, slot_attrs={}, orientation="horizontal", looping=true, label="Carousel", next=none, previous=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, next=next) if next is not none else slots %}
+{% set slots = dict(slots, previous=previous) if previous is not none else slots %}
 {% set next = slots.next|default(none) %}
 {% set previous = slots.previous|default(none) %}
 <div data-slot="carousel" role="region" aria-roledescription="carousel" aria-label="{{ label }}" tabindex="0"
-    x-data="carousel({{ orientation|tojson|april_attr }}, {{ ("true" if looping else "false") }})" x-bind="root" {{ a.merge({"class": ["relative"]}) }}>
+    x-data="carousel({{ orientation|tojson|april_attr }}, {{ ("true" if looping else "false") }})" x-bind="root" {{ a.merge({"class": ["relative"]})|april_twmerge }}>
     <div data-slot="carousel-viewport" x-bind="viewport" class="h-full overflow-hidden">
         <div data-slot="carousel-track" x-bind="track" class="flex transition-transform duration-300 ease-in-out {{ ("flex-col" if orientation == 'vertical' else "") }}">
             {{ body }}

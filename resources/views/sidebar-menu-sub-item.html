@@ -2,7 +2,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <li data-sidebar="menu-sub-item" data-slot="sidebar-menu-sub-item" {{ a.merge({"class": ["group/menu-sub-item
-    relative"]}) }}>
+    relative"]})|april_twmerge }}>
     {{ body }}
 </li>
 {%- endmacro %}

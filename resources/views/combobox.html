@@ -1,16 +1,19 @@
-{% macro combobox(slot="", attrs=none, slots={}, slot_attrs={}, name="", value="", placeholder="Select an option...", disabled=false) -%}
+{% macro combobox(slot="", attrs=none, slots={}, slot_attrs={}, name="", value="", placeholder="Select an option...", disabled=false, empty=none, trigger=none, trigger_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, empty=empty) if empty is not none else slots %}
+{% set slots = dict(slots, trigger=trigger) if trigger is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, trigger=trigger_attrs) if trigger_attrs is not none else slot_attrs %}
 {% set empty = slots.empty|default(none) %}
 {% set trigger = slots.trigger|default(none) %}
 <div data-slot="combobox" data-state="closed"
     x-data="combobox({{ value|tojson|april_attr }}, {{ disabled|tojson|april_attr }})" x-bind="root" x-modelable="value"
-    {{ a.except("x-teleport").merge({"class": ["relative w-full"]}) }}>
+    {{ a.except("x-teleport").merge({"class": ["relative w-full"]})|april_twmerge }}>
     {% if name != '' %}
     <input type="hidden" name="{{ name }}" x-model="value">
     {% endif %}
     {% if trigger is not none %}
-    <div data-slot="combobox-trigger" x-bind="trigger" x-ref="trigger" {{ attributes(slot_attrs.trigger|default(none)) }}>
+    <div data-slot="combobox-trigger" x-bind="trigger" x-ref="trigger" {{ attributes(slot_attrs.trigger|default(none))|april_twmerge }}>
         {{ trigger }}
     </div>
     {% else %}

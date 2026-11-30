@@ -1,6 +1,12 @@
-{% macro sidebar(slot="", attrs=none, slots={}, slot_attrs={}, side="left", variant="sidebar", collapsible="offcanvas", defaultOpen=true) -%}
+{% macro sidebar(slot="", attrs=none, slots={}, slot_attrs={}, side="left", variant="sidebar", collapsible="offcanvas", defaultOpen=true, content=none, footer=none, header=none, content_attrs=none, footer_attrs=none, header_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, content=content) if content is not none else slots %}
+{% set slots = dict(slots, footer=footer) if footer is not none else slots %}
+{% set slots = dict(slots, header=header) if header is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, content=content_attrs) if content_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, footer=footer_attrs) if footer_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, header=header_attrs) if header_attrs is not none else slot_attrs %}
 {% set gapClass = 'group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem)]' if variant in ['floating','inset'] else 'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]' %}
 {% set containerClass = ('right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]' if side == 'right' else 'left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]') ~ ' ' ~ ('p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+1rem+2px)]' if variant in ['floating','inset'] else 'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)] group-data-[side=left]:border-r group-data-[side=right]:border-l') %}
 {% set mobileClass = 'right-0 border-l' if side == 'right' else 'left-0 border-r' %}
@@ -8,11 +14,11 @@
 {% set persist = a.get('x-persist') %}
 {% set a = a.except('x-persist') %}
 {% set sections %}
-{% if slots.header is defined %}<div data-sidebar="header" data-slot="sidebar-header" {{ attributes(slot_attrs.header|default(none)).merge({'class':'flex flex-col gap-2 p-2'}) }}>{{ slots.header }}</div>{% endif %}
-{% if slots.content is defined %}<div data-sidebar="content" data-slot="sidebar-content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden'}) }}>{{ slots.content }}</div>{% endif %}
-{% if slots.footer is defined %}<div data-sidebar="footer" data-slot="sidebar-footer" {{ attributes(slot_attrs.footer|default(none)).merge({'class':'flex flex-col gap-2 p-2'}) }}>{{ slots.footer }}</div>{% endif %}
+{% if slots.header is defined %}<div data-sidebar="header" data-slot="sidebar-header" {{ attributes(slot_attrs.header|default(none)).merge({'class':'flex flex-col gap-2 p-2'})|april_twmerge }}>{{ slots.header }}</div>{% endif %}
+{% if slots.content is defined %}<div data-sidebar="content" data-slot="sidebar-content" {{ attributes(slot_attrs.content|default(none)).merge({'class':'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden'})|april_twmerge }}>{{ slots.content }}</div>{% endif %}
+{% if slots.footer is defined %}<div data-sidebar="footer" data-slot="sidebar-footer" {{ attributes(slot_attrs.footer|default(none)).merge({'class':'flex flex-col gap-2 p-2'})|april_twmerge }}>{{ slots.footer }}</div>{% endif %}
 {% endset %}{% if collapsible == 'none' %}
-<div data-slot="sidebar" {% if persist %} x-persist="{{ persist }}" {% endif %} {{ a.merge({"class": ["flex min-h-0 self-stretch w-[var(--sidebar-width)] flex-col overflow-hidden bg-sidebar text-sidebar-foreground"]}) }}
+<div data-slot="sidebar" {% if persist %} x-persist="{{ persist }}" {% endif %} {{ a.merge({"class": ["flex min-h-0 self-stretch w-[var(--sidebar-width)] flex-col overflow-hidden bg-sidebar text-sidebar-foreground"]})|april_twmerge }}
     >
     {{ sections }}
     {{ body }}
@@ -21,7 +27,7 @@
 <div class="group peer hidden text-sidebar-foreground md:block relative min-h-0 self-stretch shrink-0"
     data-slot="sidebar" data-side="{{ side }}" data-variant="{{ variant }}"
     data-state="{{ ("expanded" if defaultOpen else "collapsed") }}" data-collapsible="{{ ("" if defaultOpen else collapsible) }}"
-    :data-state="state" :data-collapsible="open ? '' : '{{ collapsible }}'" {% if persist %}
+    :data-state="sidebar.state" :data-collapsible="sidebar.open ? '' : '{{ collapsible }}'" {% if persist %}
     x-persist="{{ persist }}-desktop" {% endif %}>
     <div data-slot="sidebar-gap" class="relative h-full w-[var(--sidebar-width)] shrink-0 bg-transparent transition-[width]
                 duration-200 ease-linear group-data-[collapsible=offcanvas]:w-0
@@ -33,7 +39,7 @@
             group-data-[variant=floating]:rounded-lg
             group-data-[variant=floating]:border
             group-data-[variant=floating]:border-sidebar-border
-            group-data-[variant=floating]:shadow-sm"]}) }}
+            group-data-[variant=floating]:shadow-sm"]})|april_twmerge }}
             >
             {{ sections }}
             {{ body }}
@@ -42,9 +48,9 @@
 </div>
 
 <div class="md:hidden" x-cloak>
-    <div x-show="openMobile" x-transition.opacity x-on:click="close()" class="fixed inset-0 z-40 bg-black/80"></div>
+    <div x-show="sidebar.openMobile" x-transition.opacity x-on:click="sidebar.close()" class="fixed inset-0 z-40 bg-black/80"></div>
 
-    <div x-show="openMobile" x-cloak x-on:keydown.esc.window="close()" data-sidebar="sidebar" data-slot="sidebar"
+    <div x-show="sidebar.openMobile" x-cloak x-on:keydown.esc.window="sidebar.close()" data-sidebar="sidebar" data-slot="sidebar"
         data-mobile="true" data-side="{{ side }}" x-transition:enter="transition ease-in-out duration-300"
         x-transition:enter-start="{{ offscreen }}" x-transition:enter-end="translate-x-0"
         x-transition:leave="transition ease-in-out duration-300" x-transition:leave-start="translate-x-0"

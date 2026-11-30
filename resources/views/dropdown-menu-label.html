@@ -1,7 +1,7 @@
 {% macro dropdown_menu_label(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<div data-slot="dropdown-menu-label" {{ a.merge({"class": ["px-2 py-1.5 text-sm font-semibold"]}) }}>
+<div data-slot="dropdown-menu-label" {{ a.merge({"class": ["px-2 py-1.5 text-sm font-semibold"]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}

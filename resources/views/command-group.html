@@ -2,7 +2,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <div data-slot="command-group" x-bind="commandGroupContainer" role="presentation" cmd-groups {{ a.merge({"class": ["overflow-hidden p-1
-    text-foreground"]}) }}
+    text-foreground"]})|april_twmerge }}
     >
     <p class="py-1.5 text-xs font-medium text-muted-foreground px-2" aria-hidden="true" x-bind="commandGroupHeading"
         cmd-group-headings>

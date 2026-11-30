@@ -1,7 +1,14 @@
 {% from "april::x" import x as c_x %}
-{% macro alert(slot="", attrs=none, slots={}, slot_attrs={}, level=2, title=none, icon=none, timeout="5000", dismissable=false, dismissOnTimeout=false, startTimeoutOnIntersect=false) -%}
+{% macro alert(slot="", attrs=none, slots={}, slot_attrs={}, level=2, title=none, icon=none, timeout="5000", dismissable=false, dismissOnTimeout=false, startTimeoutOnIntersect=false, close=none, description=none, description_attrs=none, icon_attrs=none, title_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, close=close) if close is not none else slots %}
+{% set slots = dict(slots, description=description) if description is not none else slots %}
+{% set slots = dict(slots, icon=icon) if icon is not none else slots %}
+{% set slots = dict(slots, title=title) if title is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, description=description_attrs) if description_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, icon=icon_attrs) if icon_attrs is not none else slot_attrs %}
+{% set slot_attrs = dict(slot_attrs, title=title_attrs) if title_attrs is not none else slot_attrs %}
 {% set close = slots.close|default(none) %}
 {% set description = slots.description|default(body if body else none) %}
 {% set icon = slots.icon|default(icon) %}
@@ -9,22 +16,22 @@
 {% set class = a.get("class") or "" %}
 {% set titleLevel = april_heading(level) %}
 {% set class = 'relative w-full rounded-lg border p-4 flex gap-x-3 ' ~ ('border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive fill-destructive' if a.get('variant') == 'destructive' else 'bg-background text-foreground fill-foreground') %}<div data-slot="alert" role="alert" data-state="open" x-data='alert({{ dismissOnTimeout|tojson|april_attr }},{{ timeout|int }},{{ startTimeoutOnIntersect|tojson|april_attr }})' x-bind="root"
-    {{ a.merge({"class": [(class)]}) }}
+    {{ a.merge({"class": [(class)]})|april_twmerge }}
     >
     {% if icon is not none %}
-    <div {{ attributes(slot_attrs.icon|default(none)).merge({"class": ["flex items-start mt-2"]}) }}>
+    <div {{ attributes(slot_attrs.icon|default(none)).merge({"class": ["flex items-start mt-2"]})|april_twmerge }}>
         {{ icon }}
     </div>
     {% endif %}
 
     <div class="w-full">
         {% if title is not none %}
-        <h{{ titleLevel }} data-slot="alert-title" {{ attributes(slot_attrs.title|default(none)).merge({"class": ["mb-1 font-medium leading-none tracking-tight"]}) }}>
+        <h{{ titleLevel }} data-slot="alert-title" {{ attributes(slot_attrs.title|default(none)).merge({"class": ["mb-1 font-medium leading-none tracking-tight"]})|april_twmerge }}>
             {{ title }}
         </h{{ titleLevel }}>
         {% endif %}
         {% if description is not none %}
-        <div data-slot="alert-description" {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm"]}) }}>
+        <div data-slot="alert-description" {{ attributes(slot_attrs.description|default(none)).merge({"class": ["text-sm"]})|april_twmerge }}>
             {{ description }}
         </div>
         {% endif %}

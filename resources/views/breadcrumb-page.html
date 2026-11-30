@@ -1,7 +1,7 @@
 {% macro breadcrumb_page(slot="", attrs=none, slots={}, slot_attrs={}) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
-<span data-slot="breadcrumb-page" aria-disabled="true" aria-current="page" {{ a.merge({"class": ["font-normal text-foreground"]}) }}>
+<span data-slot="breadcrumb-page" aria-disabled="true" aria-current="page" {{ a.merge({"class": ["font-normal text-foreground"]})|april_twmerge }}>
     {{ body }}
 </span>
 {%- endmacro %}

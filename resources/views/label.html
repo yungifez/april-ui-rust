@@ -2,7 +2,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <label data-slot="label" {{ a.merge({"class": ["text-sm font-medium leading-none peer-disabled:cursor-not-allowed
-    peer-disabled:opacity-70"]}) }}>
+    peer-disabled:opacity-70"]})|april_twmerge }}>
     {{ body }}
 </label>
 {%- endmacro %}

@@ -1,6 +1,13 @@
-{% macro data_table(slot="", attrs=none, slots={}, slot_attrs={}, cellSlots=[], caption=none, data=none, columns=[], searchable=false, selectable=false, paginated=false, perPage=10, perPageOptions=[10, 20, 50], rowKey="id", pagination=none) -%}
+{% macro data_table(slot="", attrs=none, slots={}, slot_attrs={}, cellSlots=[], caption=none, data=none, columns=[], searchable=false, selectable=false, paginated=false, perPage=10, perPageOptions=[10, 20, 50], rowKey="id", pagination=none, actions=none, body=none, empty=none, header=none, toolbar=none) -%}
 {% set a = attributes(attrs) %}
+{% set _body_arg = body %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, actions=actions) if actions is not none else slots %}
+{% set slots = dict(slots, body=_body_arg) if _body_arg is not none else slots %}
+{% set slots = dict(slots, caption=caption) if caption is not none else slots %}
+{% set slots = dict(slots, empty=empty) if empty is not none else slots %}
+{% set slots = dict(slots, header=header) if header is not none else slots %}
+{% set slots = dict(slots, toolbar=toolbar) if toolbar is not none else slots %}
 {% set actions = slots.actions|default(none) %}
 {% set body = slots.body|default(body if body else none) %}
 {% set caption = slots.caption|default(caption) %}
@@ -13,7 +20,7 @@
     <div data-slot="data-table"
         x-data="dataTable({{ (data|default([], true))|tojson|april_attr }}, {{ columns|tojson|april_attr }}, {{ options|tojson|april_attr }})"
         x-bind="root"
-        {{ a.merge({"class": ["w-full"]}) }}>
+        {{ a.merge({"class": ["w-full"]})|april_twmerge }}>
         {% if searchable %}
             <div data-slot="data-table-toolbar" class="mb-4 flex items-center justify-between gap-3">
                 <input type="search" x-model.debounce.250ms="search" placeholder="Search rows..." aria-label="Search rows"
@@ -39,7 +46,7 @@
                         {% endif %}
                         {% for column in columns %}
 
-                            <th scope="col" :aria-sort="sortState({{ column['key']|tojson|april_attr }})" {{ attributes({"class": ["h-10 px-4 text-left align-middle font-medium text-muted-foreground", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]}) }}>
+                            <th scope="col" :aria-sort="sortState({{ column['key']|tojson|april_attr }})" {{ attributes({"class": ["h-10 px-4 text-left align-middle font-medium text-muted-foreground", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]})|april_twmerge }}>
                                 {% if (column['sortable']|default(false, true)) %}
                                     <button type="button" @click="toggleSort({{ column['key']|tojson|april_attr }})"
                                         class="-ml-2 inline-flex h-8 items-center gap-1 rounded-md px-2 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -67,7 +74,7 @@
                             {% endif %}
                             {% for column in columns %}
 
-                                <td data-slot="data-table-cell" {{ attributes({"class": ["p-4 align-middle", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]}) }}>
+                                <td data-slot="data-table-cell" {{ attributes({"class": ["p-4 align-middle", "text-right" if (column.align|default('')) == 'right' else "", "text-center" if (column.align|default('')) == 'center' else ""]})|april_twmerge }}>
                                     {% if (cellSlots[column['key']]|default(none, true)) %}
                                         {{ (cellSlots[column['key']]|default(none, true)) }}
                                     {% else %}
@@ -114,7 +121,7 @@
         {% endif %}
     </div>
 {% else %}
-    <div data-slot="data-table" {{ a.merge({"class": ["w-full"]}) }}>
+    <div data-slot="data-table" {{ a.merge({"class": ["w-full"]})|april_twmerge }}>
         <div class="relative w-full overflow-auto rounded-md border">
             <table class="w-full caption-bottom text-sm">
                 {% if caption is not none %}

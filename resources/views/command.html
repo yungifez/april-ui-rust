@@ -1,13 +1,17 @@
-{% macro command(slot="", attrs=none, slots={}, slot_attrs={}, label="", value="", empty="") -%}
+{% macro command(slot="", attrs=none, slots={}, slot_attrs={}, label="", value="", empty="", icon=none, input=none, list=none, input_attrs=none) -%}
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
+{% set slots = dict(slots, icon=icon) if icon is not none else slots %}
+{% set slots = dict(slots, input=input) if input is not none else slots %}
+{% set slots = dict(slots, list=list) if list is not none else slots %}
+{% set slot_attrs = dict(slot_attrs, input=input_attrs) if input_attrs is not none else slot_attrs %}
 {% set icon = slots.icon|default(none) %}
 {% set input = slots.input|default(none) %}
 {% set list = slots.list|default(body if body else none) %}
 <div data-slot="command" x-data='command({{ value|tojson|april_attr }})' x-bind="root" cmd-root {{ a.merge({"class": ["flex flex-col overflow-hidden
     rounded-md
     bg-popover
-    text-popover-foreground"]}) }} x-modelable="value">
+    text-popover-foreground"]})|april_twmerge }} x-modelable="value">
     <div data-slot="command-input-wrapper" cmd-input-wrapper class="flex items-center border-b px-3">
         {% if icon is not none %}
         {{ icon }}
@@ -24,7 +28,7 @@
             <input data-slot="command-input" x-bind="commandInput" x-ref="input" cmd-input
                 class="{{ attributes(slot_attrs.input|default(none)).get("class") or "" }} flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 type="text" autocomplete="off" aria-autocomplete="list" autocorrect="off" role="combobox"
-                {{ attributes(slot_attrs.input|default(none)).except("class") }}/>
+                {{ attributes(slot_attrs.input|default(none)).except("class")|april_twmerge }}/>
         </label>
     </div>
     {% if list is not none %}

@@ -2,7 +2,7 @@
 {% set a = attributes(attrs) %}
 {% set body = caller() if caller is defined else slot %}
 <div data-slot="attachment-group" role="group"
-    {{ a.merge({"class": ["flex snap-x gap-3 overflow-x-auto p-1"]}) }}>
+    {{ a.merge({"class": ["flex snap-x gap-3 overflow-x-auto p-1"]})|april_twmerge }}>
     {{ body }}
 </div>
 {%- endmacro %}
