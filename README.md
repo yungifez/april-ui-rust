@@ -1,116 +1,166 @@
 # April UI Rust
 
-April UI components for Laravel Rust 0.1.0, rendered with MiniJinja and powered by Alpine.
-This initial POC release includes 109 component templates. The API can change as Laravel Rust develops.
-Livewire and the PHP package’s Artisan tooling are not included.
+April UI components for Laravel Rust 0.1.0, rendered with MiniJinja and powered by Alpine.js.
+Version 0.1.0 is an initial POC with 109 component templates.
 
-## Requirements
+[Documentation and previews](https://yungifez.github.io/april-ui-docs-rust/) · [crates.io](https://crates.io/crates/april-ui-rust) · [Original April UI](https://aprilui.dev)
 
-- Rust 1.99 or newer
-- Node.js 22 or newer to build assets
-- Laravel Rust 0.1.0 with its `minijinja` feature
+## Status and limitations
 
-## Local documentation
+- **Early POC:** the API can change as Laravel Rust develops. Compatibility with later framework versions is not established.
+- **Pinned framework:** this release requires Laravel Rust `=0.1.0`, its `minijinja` feature, and Rust 1.99 or later.
+- **JavaScript interactions:** Rust renders the templates. Alpine.js handles browser state, keyboard controls, and interactive behavior.
+- **No Livewire integration:** the PHP package's Livewire bindings and server-side data-table adapter are not supported.
+- **Native MiniJinja API:** use macros, caller blocks, and direct content arguments. Blade tags and named slots are not available.
+- **No PHP tooling or Rust starter kit:** Artisan publishing, update, doctor, and MCP commands belong to the PHP package.
+- **Application integration:** connect server validation and data loading yourself. Pass validation text through `input_group(message=...)`.
+- **Tailwind scope:** the prebuilt stylesheet covers package components. Compile additional application utilities with your own Tailwind CSS 4 build.
+- **Class merging:** the Rust `tw_merge` crate resolves utility conflicts. PHP `tailwind_merge` configuration is not supported.
+- **Port coverage:** 109 templates are included. This does not guarantee complete API or visual parity with every PHP component and integration.
 
-Keep [april-ui-docs-rust](../april-ui-docs-rust) beside this repository. Its Cargo path dependency uses this package directly.
-It opens component documentation at `/`, with live previews, example source, and prop tables.
+The port has automated render and browser checks. Treat this release as a POC to evaluate and iterate on.
+This is an independent port, not an official Laravel package.
+
+## Install
+
+Add the published crate to an existing Laravel Rust application:
 
 ```sh
-npm ci
-npm run build
-cd ../april-ui-docs-rust
-npm ci
-npm run build
-cp .env.example .env # Only when .env does not exist.
-cargo run -- key:generate
-cargo run -- serve --host 127.0.0.1 --port 8788
+cargo add april-ui-rust@0.1.0
 ```
 
-Open http://127.0.0.1:8788. Restart the docs server after editing Rust or templates.
-Rebuild the library assets after editing JavaScript. Rebuild docs CSS after editing example classes.
-
-## Register the package
-
-Add the local crate to the application's `Cargo.toml`:
+Enable MiniJinja on your Laravel Rust dependency. The dependency entries are:
 
 ```toml
 [dependencies]
-april-ui-rust = { path = "../april-ui-rust" }
-# After the first crates.io release: april-ui-rust = "0.1.0"
+laravel = { package = "laravel-rust", version = "=0.1.0", default-features = false, features = ["minijinja"] }
+april-ui-rust = "0.1.0"
 ```
 
-Register its provider:
+Keep any other Laravel Rust features your application needs.
+The crate includes prebuilt styles and scripts. Node.js is required only when rebuilding those assets.
+
+### Register the provider
+
+Add `AprilUi` to your existing application configuration:
 
 ```rust
+use april_ui_rust::AprilUi;
+use laravel::Application;
+
 Application::configure()
     .with_providers(|providers| {
-        providers.add(april_ui_rust::AprilUi);
+        providers.add(AprilUi);
     })
+    // Keep your routes and other application configuration here.
+    .create();
 ```
 
-Load the stylesheet and standalone script in your MiniJinja layout:
+### Load the assets
+
+Add these tags to the `<head>` of your MiniJinja layout:
 
 ```jinja
 <link rel="stylesheet" href="{{ vendor_asset('april', 'april.css') }}">
 <script defer src="{{ vendor_asset('april', 'april.js') }}"></script>
 ```
 
-The provider embeds views and assets into the application binary.
-Override templates in `resources/views/vendor/april/`. Override assets in `public/vendor/april/`.
-Use your application's Tailwind build for classes you add to application templates.
+The standalone script starts Alpine and includes its focus, collapse, and anchor plugins. Load it once.
 
-## Components
-
-Import the component namespace with `{% import "april::ui" as april %}`.
-You can also import a macro from its component view. Hyphens in view names become underscores in macro names.
-Every component also exports a `component` alias. `COMPONENTS` lists the package's view names.
+### Render a component
 
 ```jinja
-{% from "april::button" import button %}
-{{ button("Save", attrs={"id":"save"}, variant="outline") }}
-{% call button() %}<strong>Save changes</strong>{% endcall %}
+{% import "april::ui" as april %}
+
+{{ april.button("Save", variant="outline", attrs={"id": "save"}) }}
+
+{% call april.button() %}
+    <strong>Save changes</strong>
+{% endcall %}
 ```
 
 The first argument supplies the main content. A native caller block supplies nested markup.
 Use direct arguments such as `trigger`, `content`, `title`, and `description` for auxiliary content.
 Use `attrs` for root attributes, and `trigger_attrs` or `content_attrs` where supported.
-The port uses native MiniJinja conventions; it does not add Blade tags or named slots.
-Plain strings are escaped. Capture composed markup with `{% set %}` or use a caller block.
+Plain strings are escaped. Capture markup with a MiniJinja `{% set %}` block:
 
 ```jinja
-{% from "april::button" import button %}
-{% from "april::dialog" import dialog %}
-{% from "april::dialog-header" import dialog_header %}
+{% import "april::ui" as april %}
 
-{% set trigger %}{{ button("Edit profile") }}{% endset %}
-{% call dialog(trigger=trigger, attrs={"dismissable":true}) %}
-    {{ dialog_header(title="Edit profile", description="Update your details.") }}
-    {{ button("Close", attrs={"x-bind":"closeButton"}) }}
+{% set dialog_trigger %}
+    {{ april.button("Edit profile") }}
+{% endset %}
+
+{% call april.dialog(trigger=dialog_trigger) %}
+    {{ april.dialog_header(title="Edit profile", description="Update your details.") }}
+    {{ april.input(attrs={"name": "name", "placeholder": "Your name"}) }}
+    {{ april.button("Close", attrs={"x-bind": "closeButton"}) }}
 {% endcall %}
 ```
 
-The port retains the Alpine factories, keyboard behavior, form bindings, and theme from April UI.
-Form components accept values and attributes directly. `input_group` takes an explicit `message` for validation output.
-Interactive tables use `data`, `columns`, and the client-side table factory. Use `cellSlots` keyed by column key for custom cells.
+You can also import individual macros, such as `{% from "april::button" import button %}`.
+Each component exports a `component` alias. `COMPONENTS` lists the package's component view names.
 The carousel's loop prop is `looping`, because MiniJinja reserves `loop`.
-
-Attribute handling uses Laravel Rust's built-in `attributes()` helper.
-The package uses the Rust `tw_merge` crate to resolve conflicting Tailwind utilities.
-Custom PHP `tailwind_merge` configuration is not included.
-
-## Existing Alpine applications
-
-The standalone bundle starts Alpine and includes its focus, collapse, and anchor plugins.
-For an application that already owns Alpine, import `registerApril` from `april.esm.js` instead.
-Register the three Alpine plugins, call `registerApril(Alpine)`, then start Alpine once.
 
 ## Optional editor
 
-Load `editor.js` before the standalone `april.js` script only on pages that render an editor.
-TipTap stays out of the core bundle.
-For an existing Alpine application, import `editor` from `editor.esm.js` and register it with `Alpine.data('editor', editor)`.
+Load the editor bundle before the standalone script, only on pages that render `april.editor()`:
+
+```jinja
+<script defer src="{{ vendor_asset('april', 'editor.js') }}"></script>
+<script defer src="{{ vendor_asset('april', 'april.js') }}"></script>
+```
+
+TipTap stays out of the core bundle. The editor stores HTML; connect persistence and validation in your application.
+
+## Existing Alpine applications
+
+Use `april.esm.js` instead of the standalone script when your application already starts Alpine.
+Resolve its URL with `vendor_asset('april', 'april.esm.js')`, or copy the file into your application bundle.
+Import `registerApril`, register Alpine's focus, collapse, and anchor plugins, then call `registerApril(Alpine)` before starting Alpine once.
+
+For the editor, import `editor` from `editor.esm.js` and register it with `Alpine.data('editor', editor)` before starting Alpine.
+Both ESM files are included in the crate's `dist` directory and registered as vendor assets.
+
+## Overrides and application styles
+
+The provider embeds component views and assets.
+Laravel Rust loads application overrides from `resources/views/vendor/april/` and `public/vendor/april/`.
+Copy only the files you need from the package's `resources/views` or `dist` directory.
+
+Use your application's Tailwind CSS 4 build for classes added to application templates.
+The package's `resources/theme.css` contains its theme tokens and component selectors for integration with a custom build.
+
+Interactive tables accept `data`, `columns`, and pagination options. Use `cellSlots` keyed by column key for custom cells.
+Handle query and selection events in your application when another system owns the data.
+
+## Develop locally
+
+Clone this repository and the [docs repository](https://github.com/yungifez/april-ui-docs-rust) into sibling directories.
+The docs use a Cargo path dependency to test the local library.
+Node.js 22 or later is required to rebuild assets.
+
+```sh
+git clone https://github.com/yungifez/april-ui-rust.git
+git clone https://github.com/yungifez/april-ui-docs-rust.git
+cd april-ui-rust
+npm ci
+npm run build
+cd ../april-ui-docs-rust
+npm ci
+npm run build
+cp .env.example .env
+cargo run -- key:generate
+cargo run -- serve --host 127.0.0.1 --port 8788
+```
+
+Copy `.env.example` only if `.env` does not exist. Open http://127.0.0.1:8788.
+Restart the docs server after changing Rust or embedded content. Rebuild assets after changing JavaScript or styles.
+The package also includes `cargo run --example serve`, which uses temporary testing configuration.
 
 ## Check
+
+Run these commands in the library checkout:
 
 ```sh
 npm ci
@@ -122,11 +172,8 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The docs repository has browser checks for all component pages and interactions.
-The package also retains a minimal example: `cargo run --example serve`.
-The minimal package example uses `for_testing()` for temporary keys and in-memory services.
-The docs app uses normal application configuration and its own `.env` file.
+The docs repository contains the component-page and interaction browser checks.
 
-Livewire, its server-side data-table adapter, and PHP tooling are outside the current scope.
-The crate pins Laravel Rust to 0.1.0. This is an independent port, not an official Laravel package.
-The original April UI markup, theme, and JavaScript use the included MIT license.
+## License
+
+MIT. The original April UI markup, theme, and JavaScript use the included [license](LICENSE.md).
