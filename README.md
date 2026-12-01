@@ -3,7 +3,7 @@
 April UI components for Laravel Rust 0.1.0, rendered with MiniJinja and powered by Alpine.js.
 Version 0.1.0 is an initial POC with 109 component templates.
 
-[Documentation and previews](https://yungifez.github.io/april-ui-docs-rust/) · [crates.io](https://crates.io/crates/april-ui-rust) · [Original April UI](https://aprilui.dev)
+[Documentation and previews](https://rust.aprilui.dev/) · [crates.io](https://crates.io/crates/april-ui-rust) · [Original April UI](https://aprilui.dev)
 
 ## Status and limitations
 
